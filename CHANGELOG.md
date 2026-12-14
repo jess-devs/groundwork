@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.1 - 2026-12-14
+
+- `--status` now rejects the entire verification row when a criterion list
+  or range is incomplete or malformed. It reports the file and line and
+  keeps the previous results for all affected criteria.
+
 ## 0.10.0 - 2026-12-14
 
 - Check decision IDs independently of story numbering. After merging branches,
