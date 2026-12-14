@@ -45,7 +45,9 @@ NAMES = {
 CANONICAL = {en: es for es, en in NAMES.items()}
 STORY = re.compile(r"^(#{1,6})[ \t]+(HU-\d+)\b.*$", re.M)
 DECLARATION = re.compile(
-    r"^[ \t]*(?:\d+[.)]|[-+*])[ \t]+(?:\*\*|`)?(CA-\d+\.\d+)\b", re.M
+    r"^[ \t]*(?:\d+[.)]|[-+*])[ \t]+(?:\[[ xX]\][ \t]+)?"
+    r"(?:\*\*|`)?(CA-\d+\.\d+)\b",
+    re.M,
 )
 
 
@@ -53,6 +55,12 @@ def read_markdown(path):
     # Skip fenced examples without changing the log's source line numbers.
     text = path.read_text(encoding="utf-8-sig")
     return FENCE.sub(lambda match: "\n" * match[0].count("\n"), text)
+
+
+def display_id(ident):
+    return re.sub(
+        r"\d{25,}", lambda part: "%s... (%d digits)" % (part[0][:16], len(part[0])), ident
+    )
 
 
 def canonical(path, check_pair=True):
@@ -217,13 +225,13 @@ def check(docs):
         if len(locs) > 1 and clash:
             out.append(
                 "%s is defined in more than one place: %s"
-                % (ident, ", ".join(f for f, _ in locs))
+                % (display_id(ident), ", ".join(f for f, _ in locs))
             )
     feature_names = {p.name for p in artifacts.values() if p.parent != docs}
     for p in md + entry:
         rel = p.relative_to(root).as_posix()
         for missing in sorted(set(ID.findall(text[p])) - defined):
-            out.append("%s: %s is referenced and defined nowhere" % (rel, missing))
+            out.append("%s: %s is referenced and defined nowhere" % (rel, display_id(missing)))
         for ref in sorted(missing_paths(p, text[p], docs, feature_names)):
             out.append("%s: points at %s, which does not exist" % (rel, ref))
         if p in md and not text[p].lstrip().startswith(">"):
@@ -241,14 +249,14 @@ def check(docs):
         for hu, body, declared in blocks.get(hist, []):
             covered.update(coverage(without_notes(body), reqs))
             if not declared:
-                out.append("%s: %s has no acceptance criterion" % (d.name, hu))
+                out.append("%s: %s has no acceptance criterion" % (d.name, display_id(hu)))
         required = {
             m.group(1)
             for m in HEADING.finditer(text.get(reqs, ""))
             if m.group(1).startswith(("RF-", "RNF-"))
         }
         for rid in sorted(required - covered):
-            out.append("%s: %s is covered by no story" % (d.name, rid))
+            out.append("%s: %s is covered by no story" % (d.name, display_id(rid)))
 
     # Decisions are matched by identifier alone, so two features numbering their
     # own AD-01 share one index entry. Prefix the slug if that ever bites.
@@ -269,7 +277,7 @@ def check(docs):
             if ad not in index:
                 out.append(
                     "%s: %s is missing from the index in %s"
-                    % (p.relative_to(root).as_posix(), ad, architecture.name)
+                    % (p.relative_to(root).as_posix(), display_id(ad), architecture.name)
                 )
     return out
 
@@ -298,29 +306,60 @@ def count(artifact, checklist=None):
     return total, used
 
 
-def criteria(cell):
+def criteria(cell, story_counts, owners):
     # Only the leading list identifies updates. Later IDs can be references.
     cell = re.sub(r"\([^()]*\)", "", cell)
-    found = []
+    found = {}
+
+    def add(ca):
+        if ca not in owners:
+            raise ValueError(
+                "%s has no declaration. Use a criterion ID declared in a story" % display_id(ca)
+            )
+        found[ca] = None
+
     for item in re.split(r"\s*(?:,|\band\b|\by\b)\s*", cell):
         m = re.match(r"CA-(\d+)\.(\d+)\b", item)
         if not m:
             break
         story, first = m.groups()
-        found.append(m[0])
         rest = item[m.end() :].strip()
-        if not rest:
-            continue
-        end = re.match(r"(?:a\b|to\b|-|–)\s*CA-(\d+)\.(\d+)\b", rest)
+        end = re.match(r"(?:a\b|to\b|-|–)\s*(CA-(\d+)\.(\d+))\b", rest)
         if not end:
-            break
-        last = int(end[2])
-        if story != end[1] or last < int(first):
-            return []
-        found.extend("CA-%s.%d" % (story, n) for n in range(int(first) + 1, last + 1))
+            add(m[0])
+            if rest:
+                break
+            continue
+        last_id, last_story, last_suffix = end.groups()
+        span = "%s to %s" % (display_id(m[0]), display_id(last_id))
+        if story != last_story:
+            raise ValueError("%s spans different stories" % span)
+        if first == last_suffix:
+            add(m[0])
+        else:
+            if not (first.isascii() and last_suffix.isascii()):
+                raise ValueError("%s requires digits 0-9" % span)
+            try:
+                start, last = int(first), int(last_suffix)
+            except ValueError:
+                raise ValueError("%s exceeds the integer conversion limit" % span) from None
+            width = len(first)
+            end_width = max(width, len(str(last)))
+            if last < start:
+                raise ValueError("%s descends" % span)
+            if len(last_suffix) != end_width:
+                raise ValueError("%s has inconsistent padding" % span)
+            add(m[0])
+            if last - start + 1 > story_counts[story]:
+                raise ValueError(
+                    "%s exceeds the number of criteria declared for %s"
+                    % (span, display_id("HU-" + story))
+                )
+            for n in range(start + 1, last + 1):
+                add("CA-%s.%0*d" % (story, width, n))
         if rest[end.end() :].strip():
             break
-    return found
+    return list(found)
 
 
 def log_rows(log):
@@ -378,9 +417,9 @@ def status(docs):
                 r"^\*\*(?:Status|Estado|Statut)[.:]\*\*[ \t]*(\S.*)$", body, re.M | re.I
             )
             label = values[-1] if values else "?"
-            labels.append("%s %s" % (hu, label.strip()))
+            labels.append("%s %s" % (display_id(hu), label.strip()))
             if not declared:
-                issues.append("%s: %s has no acceptance criterion" % (hist, hu))
+                issues.append("%s: %s has no acceptance criterion" % (hist, display_id(hu)))
             for ca in declared:
                 owners.setdefault(ca, []).append(hist.parent.name)
         if not labels:
@@ -402,13 +441,13 @@ def status(docs):
             "Excluded criterion IDs with multiple declarations: %d" % len(ambiguous)
         )
         for ca in sorted(ambiguous):
-            issues.append("  %s declared in %s" % (ca, ", ".join(owners[ca])))
+            issues.append("  %s declared in %s" % (display_id(ca), ", ".join(owners[ca])))
 
+    story_counts = Counter(ca[3:].split(".")[0] for ca in owners)
     latest, invalid = {}, {}
     quality = artifacts.get(docs / "04-calidad.md")
     log = read_markdown(quality) if quality else ""
     for number, cells, column in log_rows(log):
-        ids = criteria(cells[1])
         location = "%s:%d" % (quality.name, number)
         if column not in RESULT_COLUMNS:
             issues.append(
@@ -416,6 +455,11 @@ def status(docs):
                 "Use a result heading such as Result or Resultado in the third column."
                 % location
             )
+            continue
+        try:
+            ids = criteria(cells[1], story_counts, owners)
+        except ValueError as error:
+            issues.append("%s: invalid verification row. %s." % (location, error))
             continue
         if (
             len(cells) < 5
@@ -428,25 +472,24 @@ def status(docs):
                 "result, date, and evidence." % location
             )
             continue
-        stories = re.findall(r"\bHU-\d+\b", cells[0])
+        stories = set(re.findall(r"\bHU-\d+\b", cells[0]))
+        before = len(issues)
         for ca in ids:
             hu = "HU-" + ca[3:].split(".")[0]
             if ca in ambiguous:
                 issues.append(
                     "  %s: %s has multiple declarations. Check which feature this row verifies."
-                    % (location, ca)
-                )
-            elif ca not in owners:
-                issues.append(
-                    "%s: %s has no declaration. Use a criterion ID declared in a story."
-                    % (location, ca)
+                    % (location, display_id(ca))
                 )
             elif hu not in stories:
                 issues.append(
                     "%s: %s belongs to %s. Use its story ID in the first cell."
-                    % (location, ca, hu)
+                    % (location, display_id(ca), display_id(hu))
                 )
-            elif cells[2] not in RESULTS:
+        if len(issues) != before:
+            continue
+        for ca in ids:
+            if cells[2] not in RESULTS:
                 invalid[ca] = location
             else:
                 invalid.pop(ca, None)
@@ -454,7 +497,7 @@ def status(docs):
     for ca, location in invalid.items():
         issues.append(
             "%s: invalid result for %s. Use pass, fail, blocked, pasa, falla, or bloqueado."
-            % (location, ca)
+            % (location, display_id(ca))
         )
     if latest:
         tally = Counter(result for result, _, _ in latest.values())
@@ -470,11 +513,14 @@ def status(docs):
         for ca, (result, date, location) in sorted(latest.items()):
             if result not in ("pass", "pasa"):
                 hu = "HU-" + ca[3:].split(".")[0]
-                out.append("  %s %s: %s (%s) %s" % (hu, ca, result, date, location))
+                out.append(
+                    "  %s %s: %s (%s) %s" % (display_id(hu), display_id(ca), result, date, location)
+                )
     unlogged = sorted(owners.keys() - ambiguous - latest.keys())
     if unlogged:
         out.append(
-            "Criteria without a result (%d): %s" % (len(unlogged), ", ".join(unlogged))
+            "Criteria without a result (%d): %s"
+            % (len(unlogged), ", ".join(map(display_id, unlogged)))
         )
     return out, issues
 
@@ -572,8 +618,11 @@ def selftest():
         )
         assert lines[3].startswith("  HU-02 CA-02.1: blocked (2026-01-02)"), lines
         assert len(lines) == 4, lines
-        assert criteria("CA-02.1 a CA-02.3") == ["CA-02.1", "CA-02.2", "CA-02.3"]
-        assert criteria("CA-01.6 y CA-01.8") == ["CA-01.6", "CA-01.8"]
+        counts = Counter({"01": 3, "02": 3})
+        ids = ["CA-02.1", "CA-02.2", "CA-02.3", "CA-01.١", "CA-01.6", "CA-01.8"]
+        assert criteria("CA-02.1 a CA-02.3", counts, ids) == ids[:3]
+        assert criteria("CA-01.١ to CA-01.١", counts, ids) == ["CA-01.١"]
+        assert criteria("CA-01.6 y CA-01.8", counts, ids) == ids[-2:]
 
     from contextlib import redirect_stdout
     from io import StringIO
@@ -646,7 +695,7 @@ def selftest():
 
         for heading in ("Notas", "Notes"):
             notes = (
-                "### %s\n- CA-01.1: see below\n"
+                "### %s\n- [x] CA-01.1: see below\n"
                 "#### Details\n- CA-01.2: see below\n" % heading
             )
             tree(docs, {hist: intro + notes + "### Criteria\n" + declarations})
@@ -654,6 +703,9 @@ def selftest():
             output = report(fail, 0, "HU-01 ?")
             assert "As a reader" not in output and "04-quality.md:2" in output
         tree(docs, {hist: story + "3. CA-01.1: duplicate\n"})
+        expect(1, "CA-01.1 is defined in more than one place", docs)
+        report(fail, 1, "04-quality.md:2: CA-01.1 has multiple declarations")
+        tree(docs, {hist: story + "### Done\n- [x] CA-01.1: completed\n"})
         expect(1, "CA-01.1 is defined in more than one place", docs)
         report(fail, 1, "04-quality.md:2: CA-01.1 has multiple declarations")
         tree(docs, {hist: story})
@@ -711,6 +763,78 @@ def selftest():
         for result in ("pasa", "falla", "bloqueado"):
             report(fail.replace("fail", result), 0, result + " 1 (1 total)")
 
+        sparse = (
+            intro + "- CA-01.1: one\n- CA-01.3: three\n- CA-01.4: four\n"
+            "## HU-010\n- CA-010.1: other story\n"
+            "## HU-02\n- CA-02.999999999: high\n- CA-02.1000000000: higher\n"
+        )
+        tree(docs, {hist: sparse})
+        for cell, problem in (
+            ("CA-01.1 to CA-01.10000", "CA-01.1 to CA-01.10000 exceeds"),
+            ("CA-01.1 to CA-01.4", "CA-01.1 to CA-01.4 exceeds"),
+            ("CA-01.1 to CA-01.3", "CA-01.2 has no declaration"),
+            ("CA-01.1, CA-01.01", "CA-01.01 has no declaration"),
+            ("CA-01.1, CA-010.1", "CA-010.1 belongs to HU-010"),
+            ("CA-01.02 to CA-01.3", "CA-01.02 to CA-01.3 has inconsistent padding."),
+            ("CA-01.02 to CA-01.1", "CA-01.02 to CA-01.1 descends."),
+            ("CA-01.٢ to CA-01.3", "requires digits 0-9"),
+            ("CA-01.2 to CA-010.1", "spans different stories"),
+            ("CA-01.2 to CA-01.3", "CA-01.2 has no declaration"),
+        ):
+            row = "| HU-01 | %s | pass | d2 | orange notebook |\n" % cell
+            output = report(fail + row, 1, "04-quality.md:3:")
+            assert problem in output and "fail 1 (1 total)" in output, output
+            assert "CA-01.1: fail (d1) 04-quality.md:2" in output, output
+        long_suffix = "9876543210123456" + "7" * 4984
+        long_id = "CA-01." + long_suffix
+        digit_limit = getattr(sys, "get_int_max_str_digits", lambda: 0)()
+        for cell, problem in (
+            ("%s to CA-01.3" % long_id, "descends"),
+            ("CA-01.1 to %s" % long_id, "exceeds the number of criteria declared"),
+        ):
+            row = "| HU-01 | %s | pass | d2 | orange notebook |\n" % cell
+            output = report(fail + row, 1, "04-quality.md:3: invalid verification row")
+            line = next(line for line in output.splitlines() if line.startswith("04-quality.md:3:"))
+            if digit_limit and digit_limit < len(long_suffix):
+                problem = "exceeds the integer conversion limit"
+            assert problem in line and len(line) < 200, line
+            assert "CA-01.9876543210123456... (5000 digits)" in line, line
+            assert long_suffix not in output, output
+            assert "CA-01.1: fail (d1) 04-quality.md:2" in output, output
+        long_story = sparse.replace("## HU-010\n", "- %s: long suffix\n## HU-010\n" % long_id)
+        tree(docs, {hist: long_story})
+        report(
+            fail + "| HU-01 | %s to %s | pass | d2 | seen |\n" % (long_id, long_id),
+            0, "fail 1, pass 1 (2 total)",
+        )
+        tree(docs, {hist: sparse})
+        mixed = "| HU-01 | CA-01.1, CA-01.2 | pass | d2 | orange notebook |\n"
+        report(
+            fail.replace("fail", "done") + mixed, 1,
+            "04-quality.md:2: invalid result for CA-01.1",
+        )
+        output = report(
+            fail + mixed.replace("pass", "done"), 1, "CA-01.2 has no declaration"
+        )
+        assert "invalid result" not in output, output
+        high = "CA-02.999999999 to CA-02.1000000000"
+        ids = ["CA-02.999999999", "CA-02.1000000000"]
+        assert criteria(high + ", " + high, Counter({"02": 2}), ids) == ids
+        report(
+            fail + "| HU-02 | %s | pass | d2 | seen |\n" % high,
+            0, "pass 2, fail 1 (3 total)",
+        )
+        tree(docs, {hist: sparse + "## HU-01\n- CA-01.4: duplicate\n"})
+        output = report(
+            fail + mixed.replace("CA-01.2", "CA-01.4"), 1,
+            "04-quality.md:3: CA-01.4 has multiple declarations",
+        )
+        assert "fail 1 (1 total)" in output, output
+        report(
+            fail + "| HU-01 | CA-01.1 to CA-01.4 | pass | d2 | seen |\n",
+            1, "CA-01.1 to CA-01.4 exceeds",
+        )
+
     with tempfile.TemporaryDirectory() as tmp:
         docs = Path(tmp) / "docs"
         hist = "features/search/stories.md"
@@ -745,7 +869,7 @@ def selftest():
         tree(docs, {second: save + "## HU-01\n1. CA-01.1: duplicate\n"})
         expect(1, "Excluded criterion IDs with multiple declarations: 1", "--status", docs)
         expect(1, "CA-01.1 declared in save, search", "--status", docs)
-        expect(1, "(2 total)", "--status", docs)
+        expect(1, "Criteria without a result (2): CA-01.2, CA-02.1", "--status", docs)
         tree(docs, {second: save, quality: "| HU-01 | CA-02.1 | pass | d | ok |\n"})
         expect(1, "CA-02.1 belongs to HU-02. Use its story ID in the first cell.", "--status", docs)
         annotated = (
@@ -775,6 +899,109 @@ def selftest():
             assert count(docs / "example" / es) == count(docs / "example" / en)
         assert count("stories.md")[0] == 15
         assert count("04-quality.md")[0] == 11
+
+    with tempfile.TemporaryDirectory() as tmp:
+        docs = Path(tmp) / "docs"
+        quality = "04-quality.md"
+        tree(
+            docs,
+            {
+                "features/search/stories.md": "> draft\n## HU-01\n"
+                "- [ ] CA-01.01: search\n"
+                "2. [x] **CA-01.02**: filter\n"
+                "3) [X] `CA-01.03`: clear\n"
+                "- CA-01.09: padded\n- CA-01.9: unpadded\n"
+                "- CA-01.10: ten\n- CA-01.11: eleven\n"
+                "- CA-01.1: one\n- CA-01.2: two\n- CA-01.3: three\n"
+                "- [x] See CA-01.01\n- [!] CA-01.02\n- [x]CA-01.03\n"
+                "> - [x] CA-01.01\n"
+                "```md\n- [x] CA-01.01: example\n```\n"
+                "- [x] CA-02.01: different story\n"
+                "### Notes\n#### Details\n- [x] CA-01.02: reference\n"
+                "## HU-02\n- [ ] CA-02.01: save\n",
+            },
+        )
+        expect(0, "Structural errors in %s: 0" % docs, docs)
+        expect(0, "Criteria without a result (11):", "--status", docs)
+
+        log = (
+            "> draft\n"
+            "| HU-01 | CA-01.01 to CA-01.03 | pass | d1 | seen |\n"
+            "| HU-01 | CA-01.09 a CA-01.11 | pass | d1 | seen |\n"
+        )
+        tree(docs, {quality: log})
+        expect(0, "Structural errors in %s: 0" % docs, docs)
+        expect(0, "pass 6 (6 total)", "--status", docs)
+        expect(
+            0,
+            "Criteria without a result (5): CA-01.1, CA-01.2, CA-01.3, CA-01.9, CA-02.01",
+            "--status",
+            docs,
+        )
+        log += (
+            "| HU-01 | CA-01.01 to CA-01.03 | blocked | d2 | changed |\n"
+            "| HU-01 | CA-01.9 a CA-01.11 | blocked | d2 | changed |\n"
+            "| HU-01 | CA-01.02 | pass | d3 | seen again |\n"
+        )
+        tree(docs, {quality: log})
+        expect(0, "Structural errors in %s: 0" % docs, docs)
+        output = expect(0, "blocked 5, pass 2 (7 total)", "--status", docs)
+        for ca, line in (("01", 4), ("03", 4), ("9", 5), ("10", 5), ("11", 5)):
+            entry = "HU-01 CA-01.%s: blocked (d2) 04-quality.md:%d" % (ca, line)
+            assert entry in output, output
+
+        for cell in (
+            "CA-01.01, CA-01.02 to CA-01.3",
+            "CA-01.1 to CA-01.03",
+            "CA-01.01 to CA-01.1",
+            "CA-01.03 to CA-01.01",
+            "CA-01.01 to CA-02.01",
+        ):
+            row = "| HU-01 | %s | fail | d4 | wrong range |\n" % cell
+            tree(docs, {quality: log + row})
+            output = expect(
+                1, "04-quality.md:7: invalid verification row", "--status", docs
+            )
+            assert "blocked 5, pass 2 (7 total)" in output, output
+        row = "| HU-02 | CA-01.01 to CA-01.03 | fail | d4 | wrong story |\n"
+        tree(docs, {quality: log + row})
+        output = expect(1, "CA-01.02 belongs to HU-01", "--status", docs)
+        assert "blocked 5, pass 2 (7 total)" in output, output
+
+    with tempfile.TemporaryDirectory() as tmp:
+        docs = Path(tmp) / "docs"
+        quality = "04-quality.md"
+        tree(
+            docs,
+            {
+                "features/search/stories.md": "> draft\n## HU-01\n"
+                "- CA-01.١: Arabic-Indic one\n- CA-01.٢: Arabic-Indic two\n"
+                "- CA-01.1: one\n- CA-01.2: two\n- CA-01.3: three\n"
+                "- CA-01.３: fullwidth three\n"
+                "- CA-01.098: ninety-eight\n- CA-01.099: ninety-nine\n"
+                "- CA-01.100: one hundred\n",
+            },
+        )
+        log = (
+            "> draft\n"
+            "| HU-01 | CA-01.2 | blocked | d1 | seen |\n"
+            "| HU-01 | CA-01.١, CA-01.٢ | pass | d1 | seen |\n"
+            "| HU-01 | CA-01.098 a CA-01.100 | pass | d1 | seen |\n"
+        )
+        tree(docs, {quality: log})
+        expect(0, "pass 5, blocked 1 (6 total)", "--status", docs)
+        for cell in (
+            "CA-01.١ to CA-01.٢",
+            "CA-01.1 to CA-01.３",
+            "CA-01.2, CA-01.098 to CA-01.99",
+        ):
+            row = "| HU-01 | %s | fail | d2 | wrong range |\n" % cell
+            tree(docs, {quality: log + row})
+            output = expect(
+                1, "04-quality.md:5: invalid verification row", "--status", docs
+            )
+            assert "pass 5, blocked 1 (6 total)" in output, output
+            assert "HU-01 CA-01.2: blocked (d1) 04-quality.md:2" in output, output
 
     with tempfile.TemporaryDirectory() as tmp:
         docs = Path(tmp) / "docs"
