@@ -415,20 +415,47 @@ def criteria(cell, story_counts, owners):
             )
         found[ca] = None
 
-    for item in re.split(r"\s*(?:,|\band\b|\by\b)\s*", cell):
-        m = re.match(r"CA-(\d+)\.(\d+)\b", item)
+    # A period can end a sentence, but CA-01.2.3 must never update CA-01.2.
+    criterion = re.compile(r"CA-(\d+)\.(\d+)\b(?!\.\w)")
+    # Look for attempts at another ID only at the boundary with the description.
+    # A colon or an em dash starts prose, even if the next word is another ID.
+    fragment = re.compile(r"(?:and|y|to|a|[;/])?\s*CA(?=\s*[-\d]|$)", re.I)
+    connector = re.compile(r"(?:a\b|to\b|-|–)\s*")
+
+    def range_start(text):
+        match = connector.match(text)
+        if match:
+            tail = text[match.end() :]
+            if not tail or fragment.match(tail) or re.fullmatch(r"\d+(?:\.\d+)?", tail):
+                return match
+        return None
+
+    # A comma followed by "and" or "y" is a single list separator.
+    for item in re.split(r"\s*(?:(?:,\s*)?\b(?:and|y)\b|,)\s*", cell.strip()):
+        m = criterion.match(item)
         if not m:
+            if not item or fragment.match(item):
+                message = "Use a complete criterion ID in each list item"
+                if found and item:
+                    message += ". Use a colon or em dash before a description"
+                raise ValueError(message)
             break
         story, first = m.groups()
         rest = item[m.end() :].strip()
-        end = re.match(r"(?:a\b|to\b|-|–)\s*(CA-(\d+)\.(\d+))\b", rest)
+        separator = range_start(rest)
+        end = criterion.match(rest, separator.end()) if separator else None
+        suffix = rest[end.end() :].strip() if end else rest
+        if separator and (not end or range_start(suffix)):
+            raise ValueError("Use exactly two complete criterion IDs in a range")
+        if fragment.match(suffix):
+            raise ValueError("Separate criterion IDs with commas")
         if not end:
             add(m[0])
-            if rest:
+            if suffix:
                 break
             continue
-        last_id, last_story, last_suffix = end.groups()
-        span = "%s to %s" % (display_id(m[0]), display_id(last_id))
+        last_story, last_suffix = end.groups()
+        span = "%s to %s" % (display_id(m[0]), display_id(end[0]))
         if story != last_story:
             raise ValueError("%s spans different stories" % span)
         if first == last_suffix:
@@ -456,7 +483,7 @@ def criteria(cell, story_counts, owners):
                 )
             for n in range(start + 1, last + 1):
                 add("CA-%s.%0*d" % (story, width, n))
-        if rest[end.end() :].strip():
+        if suffix:
             break
     return list(found)
 
@@ -974,6 +1001,76 @@ def selftest():
         report(
             "| HU-01 | CA-01.1 — See CA-01.2 | pass | d | seen |", 0, "pass 1 (1 total)"
         )
+        tree(docs, {hist: story + "3. CA-01.3: z\n"})
+        for word in ("and", "y"):
+            cell = f"CA-01.1, CA-01.2, {word} CA-01.3"
+            report(passed.replace("CA-01.1", cell), 0, "pass 3 (3 total)")
+        for cell in (
+            "CA-01.1, boot store, disabled",
+            "CA-01.1, C",
+            "CA-01.1, 2 attempts",
+            "CA-01.1, cached",
+            "CA-01.1: CA-01.2",
+            "CA-01.1 — CA-01.2",
+            "CA-01.1: ca 3 veces",
+            "CA-01.1 — ca 3 veces",
+            "CA-01.1, and then fixed",
+            "CA-01.1, y luego",
+            "CA-01.1 (rechecked).",
+            "CA-01.1 a revisar",
+            "CA-01.1 to verify",
+            "CA-01.1: see CA-01.2.3",
+        ):
+            report(passed.replace("CA-01.1", cell), 0, "pass 1 (1 total)")
+        report(passed.replace("CA-01.1", "CA-01.1 to CA-01.2: CA-01.3"), 0, "pass 2")
+        for fragment in ("ca 3 veces", "CA 01.2"):
+            row = passed.replace("CA-01.1", f"CA-01.1, {fragment}")
+            output = report(fail + row, 1, "04-quality.md:3: invalid verification row")
+            assert "colon or em dash" in output and fragment not in output, output
+            assert "CA-01.1: fail (d1) 04-quality.md:2" in output, output
+        for cell in (
+            "CA-01.1.3",
+            "CA-01.12.3",
+            "CA-01.1 CA-01.2",
+            "CA-01.1 CA-01.2.3",
+            "CA-01.1 a CA-01.2 CA-01.3",
+            "CA-01.1; CA-01.2",
+            "CA-01.1 / CA-01.2",
+            "CA-01.1, CA",
+            "CA-01.1, ca-01.2",
+            "CA-01.1, CA 01.2",
+            "CA-01.1 andCA-01.2",
+            "CA-01.1 to CA",
+            "CA-01.1 to 3",
+            "CA-01.1-3",
+            "CA-01.1 to CA-01.2-3",
+            "CA-01.1, CA-01.",
+            "CA-01.1, and CA-01.",
+            "CA-01.1, y",
+            "CA-01.1, and",
+            "CA-01.1 and CA-",
+            "CA-01.1 y CA-01.x, CA-01.2",
+            "CA-01.1, , CA-01.2",
+            "CA-01.1,",
+            "CA-01.1 y",
+            "CA-01.1 to",
+            "CA-01.1 a CA-01.",
+            "CA-01.1-CA-01.2.3",
+            "CA-01.1 –",
+            "CA-01.1 to CA-01.2.3",
+            "CA-01.1 to CA-01.2 to CA-01.3",
+        ):
+            row = passed.replace("CA-01.1", cell)
+            output = report(fail + row, 1, "04-quality.md:3: invalid verification row")
+            assert "has no declaration" not in output, output
+            assert "fail 1 (1 total)" in output and "CA-01.1: fail (d1)" in output, output
+            report(passed + fail.replace("CA-01.1", cell), 1, "pass 1 (1 total)")
+        both = passed.replace("CA-01.1", "CA-01.1, CA-01.2")
+        bad = fail.replace("CA-01.1", "CA-01.1 a CA-01.2, CA-")
+        report(both + bad, 1, "pass 2 (2 total)")
+        # A later valid observation still applies. The bad row remains an error.
+        output = report(both + bad + fail, 1, "04-quality.md:3: invalid verification row")
+        assert "CA-01.1: fail (d1) 04-quality.md:4" in output and "pass 1" in output
         for column in ("Estado", "Outcome", "Veredicto", "Resultado"):
             header = (
                 "| HU | CA | %s | Fecha | Evidencia |\n|---|---|---|---|---|\n" % column
