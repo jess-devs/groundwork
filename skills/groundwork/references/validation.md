@@ -47,8 +47,9 @@ Use these Markdown conventions for the checker.
   `Veredicto` as result column headings. It skips measurement tables with
   headings such as `Duration` and flags unfamiliar result headings on rows
   with story or criterion IDs. See the [verification template](templates.md#04-calidadmd).
-- Begin the criterion cell with the IDs to update. Separate IDs with commas or
-  use an ascending range within a story, such as `CA-01.1 to CA-01.3` or
+- Begin the criterion cell with the IDs to update. Separate IDs with commas.
+  The last ID can follow `and` or `y`, as in `CA-01.1, CA-01.2, and CA-01.3`.
+  For an ascending range within a story, use `CA-01.1 to CA-01.3` or
   `CA-01.1 a CA-01.3`. Use the IDs exactly as declared. Range expansion
   requires digits `0`–`9` in both suffixes and consistent padding. The first
   suffix sets the minimum width, so `CA-01.09 to CA-01.11` starts at `.09`
@@ -56,6 +57,13 @@ Use these Markdown conventions for the checker.
   that violates either expansion rule invalidates the entire row. For
   example, `CA-01.01 to CA-01.3` has inconsistent padding. A range with
   identical endpoint IDs is treated as a single ID.
+- Use a complete ID for each item and both ends of a range. A missing or
+  trailing separator, an empty item or a malformed ID invalidates the whole
+  row. For example, `CA-01.1 CA-01.2`, `CA-01.1 to 3` and `CA-01.1.2` are
+  invalid. A description can follow the list. After a comma, the checker
+  reads `ca 3 veces` as a malformed ID. Use a colon or em dash before text
+  that resembles an ID or refers to another criterion. `CA-01.1, boot store`,
+  `CA-01.1: ca 3 veces` and `CA-01.1 — see CA-01.2` update only `CA-01.1`.
 - The checker rejects ranges longer than the number of distinct criterion
   IDs declared for that story before expanding them. Every ID in the row,
   including each ID inside a range, must have exactly one declaration and
