@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.9.0 - Unreleased
+
+English story files used to disappear from the status report. Reading them
+also exposed a second problem. A grouped reopening and a later observation of
+one criterion counted as two current results.
+
+- The checker resolves Spanish and English names per document in all three
+  modes. It reports conflicting names and distinguishes a project without
+  stories from files it cannot interpret. Both supplied-material folders are
+  excluded. New documents follow the repository's convention or the agreed
+  document language.
+- Status reads the last valid row for each identifiable criterion, including grouped
+  updates and reopenings. It lists unrecorded criteria, failures and blockers.
+  Incomplete rows and unknown current results trigger an error and leave the
+  previous result intact. Reports point to source lines and omit evidence text.
+  When features reuse a criterion ID, the report names them and excludes the ID.
+- Only explicit coverage fields count. Links to another feature leave local
+  requirements uncovered. A list item declares its own criterion. References
+  in notes and verification descriptions do not change other criteria.
+  Directory examples and generic feature file names cause fewer false alarms.
+  Simple local Markdown links are checked alongside paths in code spans.
+- In `new-feature`, reconnaissance asks about gaps and conflicts that affect
+  the work. In `adopt`, the user still reviews the reconstruction.
+- `--selftest` exercises these checker cases in temporary trees and checks the
+  skill's size with both LF and CRLF line endings.
+
 ## 0.8.0 - 2026-11-23
 
 The first changes taken from real sessions rather than from a suite or a

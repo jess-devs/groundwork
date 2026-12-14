@@ -13,19 +13,37 @@ it is, kept word for word under one first line: "Supplied by the user on
 <date>; original text, unedited." Point at it from the `AGENTS.md` table. It is
 quoted, not rewritten into these templates, and the checker skips it.
 
-Use these structures exactly. Translate the headings into the user's working
-language; keep the file names fixed.
+## Names and language
 
-Translate into the working language everything a person reads as prose:
-headings, story status, verification results, descriptions, evidence. A status
-shown here as `pending` is written `pendiente` in a Spanish project.
+Resolve each path independently, including paths in the examples below.
+Keep existing files in place. If both names for a document exist side by side,
+report the conflict before choosing one. Use the repository's convention for
+new files. Where none exists, use English names for English documents and
+Spanish names for Spanish documents. Other languages default to Spanish names
+unless the project specifies otherwise.
 
-Two things are fixed identifiers and are never translated, because an agent or a
-person opening the repository months from now has to find them without being told
-where they are: file and directory names, and the mode names
-`new-project` / `adopt` / `new-feature`. Everything else read as a sentence is
-translated, including the verification results `pass` / `fail` / `blocked`,
-written `pasa` / `falla` / `bloqueado`.
+| Spanish | English |
+| --- | --- |
+| `00-contexto.md` | `00-context.md` |
+| `01-alcance.md` | `01-scope.md` |
+| `02-requisitos.md` | `02-requirements.md` |
+| `03-arquitectura.md` | `03-architecture.md` |
+| `04-calidad.md` | `04-quality.md` |
+| `referencias/` | `references/` |
+| `requisitos.md` | `requirements.md` |
+| `historias.md` | `stories.md` |
+| `decisiones.md` | `decisions.md` |
+
+Keep `features/<slug>/` and `plan.md` in both layouts. Use the actual paths
+in the documentation index and every pointer. Keep identifiers and mode names
+fixed. Write the slug, headings, statuses and evidence in the agreed document
+language. For example, `pending` becomes `pendiente` in Spanish.
+
+For languages other than English and Spanish, keep the checker keys
+`Covers:`, `**Status.**` and the `Result` column with its English result
+codes. Translate the story status and explain the result in the evidence.
+French stories may also use `Couvre :` immediately below the story heading
+and `**Statut.**` for the status.
 
 Every artifact starts with the same header block, no exceptions, including
 `decisiones.md`:
@@ -165,8 +183,9 @@ The system must <capability>.
 
 ## features/&lt;slug&gt;/historias.md
 
-Each requirement becomes one or more stories. Keep the requirement visible so
-traceability survives.
+Each requirement becomes one or more stories. List the requirement IDs under
+the story heading on a `Covers:` line (`Cubre:` in Spanish). Start each
+criterion's list item with its own ID. Put cross-references in the description.
 
 ```markdown
 # User stories
@@ -295,14 +314,18 @@ Which attributes matter for this system and why, each tied to an RNF.
 | HU-04 | CA-04.1: Stored password is not readable  | blocked | 2026-03-04 | needs DB access        |
 ```
 
-Result is `pass`, `fail` or `blocked`, written in the working language (Spanish:
-`pasa`, `falla`, `bloqueado`).
+Fill in all five cells. Use `pass`, `fail` or `blocked` in the `Result` column.
+In Spanish use `Resultado` with `pasa`, `falla` or `bloqueado`.
 Evidence describes what was observed: what was clicked, what was measured, what
 was seen. "Guaranteed by the design" is not evidence; it is the reason to write
 `blocked`.
 
-A criterion recorded as failed or blocked is a normal outcome and stays in the
-log. A log with only passes is a log nobody used.
+Append each observation or reopening in order. Keep earlier rows. The last
+valid row for an identifiable criterion determines its current result. For grouped
+rows, list all story IDs in the first cell and all criterion IDs before any
+description in the second. Separate IDs with commas. Start a description
+with a colon or an em dash. A later individual row changes only its own ID.
+If features reuse an ID, check the original evidence before attributing a row.
 
 ---
 

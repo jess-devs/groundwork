@@ -55,7 +55,9 @@ agent CLIs.
 
 ## How it works
 
-Groundwork writes these files and keeps them true as the code changes:
+Groundwork keeps these files in step with the code. This example uses Spanish
+names. The [templates](skills/groundwork/references/templates.md#names-and-language)
+list their English equivalents.
 
 ```
 docs/
@@ -93,12 +95,25 @@ It fails on references to requirements, stories, criteria or decisions that
 don't exist, identifiers defined twice, requirements no story covers, stories
 with no criterion, and pointers to missing files. Two more modes:
 
-- `--status docs/` lists each story's status and the current result of every
-  criterion, so "what's left?" is answered from the files.
+- `--status docs/` lists story statuses and counts the last valid result
+  per criterion in file order. A grouped row can reopen several criteria.
+  A later individual row updates only its own criterion. The report lists
+  failures, blockers and criteria without a result separately. It points to
+  file and line numbers and leaves evidence in the log. If several features
+  declare the same criterion ID, the report names them and excludes the ID
+  from the totals.
 - `--count <file>` gives the number of checklist items that apply to a file.
 
-It reads only identifiers and file names, so it works in any language. Whether a
-criterion is observable is still for a person to judge.
+All modes accept Spanish and English names in the same tree. Both names for
+one artifact in its designated folder are a conflict. A recognized project with
+no stories yet gets an explicit message from `--status` and exits with 0.
+Structural problems in a check or ambiguous or unreadable records in a status
+report return 1. Treat totals in a report with errors as historical until
+you check the flagged rows. A missing directory or file access error returns 2.
+
+The [validation guide](skills/groundwork/references/validation.md) describes
+the Markdown conventions the checker reads. A person still has to judge
+whether a criterion is observable and the evidence supports it.
 
 ## When to use it
 
@@ -109,22 +124,23 @@ on itself; its changelog does that job.
 
 ## How it was measured
 
-Each mistake above was replayed with the previous version (0.7.0) and with this
-one, on the same model. The previous version made 9 of the 11 again; in the
+Each mistake above was replayed with 0.7.0 and 0.8.0 on the same model.
+Version 0.7.0 made 9 of the 11 again. In the
 other two, both versions did it right. Three of them were replayed five more
 times per version on DeepSeek V4 Flash, which is what the chart shows.
 
-One trade-off came out of ten runs per version: the new version mentions
+In ten runs per version, 0.8.0 mentioned
 blocked work more often, because it now reopens criteria. A rule written to
 curb that made it worse and was removed. The [changelog](CHANGELOG.md) has
 every run.
 
 ## Working language
 
-Documents are written in your language. File names and the mode names
-(`new-project`, `adopt`, `new-feature`) never change, so tools and people can
-find them. Those names are in Spanish because the skill was written in Spanish
-first; `AGENTS.md` lists every file and what it holds.
+Documents use your language unless you specify another. Existing conventions
+stay in place. New projects use English file names for English documents and
+Spanish names for Spanish documents. Other languages default to Spanish names
+unless you specify a convention. Identifiers and the mode names
+(`new-project`, `adopt`, `new-feature`) stay fixed.
 
 ## Limitations
 
