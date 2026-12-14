@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.9.0 - Unreleased
+## 0.9.0 - 2026-12-13
 
 - Use English and Spanish file names in the same tree. All three checker modes
   report conflicting names, and checks skip `references/` and `referencias/`.
