@@ -90,9 +90,12 @@ A change smaller than its documentation skips the process.
 python <skill directory>/scripts/check_docs.py docs/
 ```
 
-It fails on references to requirements, stories, criteria or decisions that
-don't exist, identifiers defined twice, requirements no story covers, stories
-with no criterion, and pointers to missing files. Two more modes:
+It reports undefined references, conflicting IDs, requirements no story covers,
+stories with no criterion and pointers to missing files. Decision IDs are
+global by default. If features number their decisions independently, see
+[how to declare local numbering](skills/groundwork/references/templates.md#decision-numbering).
+
+The checker also supports two reporting modes.
 
 - `--status docs/` shows story statuses and counts the last valid result per
   criterion in log order. It identifies criteria without a result, points to the

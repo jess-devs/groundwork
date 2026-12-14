@@ -3,7 +3,7 @@ name: groundwork
 description: "Turns an idea or a feature request into approved, versioned documentation before any code is written, then keeps the implementation tied to that documentation. Use this whenever someone wants to start a new project, add a feature to an existing codebase, plan before coding, write requirements or user stories, pick a methodology, or record an architecture decision. Use it especially when the request is vague enough that writing code immediately would mean guessing, and when someone asks to skip the documentation or wants the code written straight away. Use it whenever the repository already contains a docs/ folder in the format below, including for work that is not documentation at all: fixing a bug, changing configuration, verifying or closing an acceptance criterion, or handing part of the work to another skill and taking it back. Those are the moments the recorded decisions exist to govern, and the moments they are most often bypassed."
 license: Apache-2.0
 metadata:
-  version: 0.9.1
+  version: 0.10.0
 ---
 
 # Groundwork
@@ -120,20 +120,24 @@ and plan, and end with the validation line.
 For visual work, offer a throwaway prototype before writing stories: approving
 a screen says more than approving a document that describes it.
 
-### When another skill writes the code
+### When work changes hands
 
-While another skill drives, this contract stops being applied.
+Before pausing or delegating, update `plan.md` with the next step, the revision
+in use and who can approve what. On return, check which changes landed. Keep
+valid observations and reopen only the criteria that lost their evidence.
 
-**Going in**, when delegation is first mentioned: write the criteria into the
-handoff itself, each identifier with its text and its threshold, plus the
-constraints recorded in `03-arquitectura.md`. A path is not a handoff.
+At the first mention of delegating to a skill or agent, write each criterion's
+ID, text and threshold into the handoff itself. Include the constraints in
+`03-arquitectura.md` and the limits of the assignment. While another skill
+leads, it follows its own process.
 
-**Coming back**, in the same session:
+When you take the work back, even in a new session:
 
-1. Verify each criterion the work covers, by observation, and record the
-   results in `04-calidad.md` and the story status in `historias.md`.
+1. Review the evidence for each criterion the work covers. Verify any gaps
+   by observation. Record results in `04-calidad.md` and the story status in
+   `historias.md`.
 2. Record in `decisiones.md` the decisions taken while building, including the
-   ones the other skill made on its own.
+   ones the other skill or agent made on its own.
 3. If the work exposed a gap no criterion covers, say so and offer to write the
    story.
 4. Point to any artifacts it wrote from `AGENTS.md`, with what they govern. Do
@@ -150,7 +154,8 @@ fix that artifact in the same turn:
 - Implementation departs from `plan.md` → correct `plan.md`. A reason in
   `decisiones.md` does not fix a plan nobody followed.
 - A new decision in a feature's `decisiones.md` → add it to the index in
-  `03-arquitectura.md`.
+  `03-arquitectura.md`. Use a global ID unless `decisiones.md` declares local
+  numbering (see `references/templates.md`).
 - A decision superseded → mark the old one, never delete it.
 - You say you will do something later → write it in `plan.md` or `01-alcance.md`
   now, and name the file.
@@ -293,12 +298,11 @@ fix what fails, then present. Run the structural checker first. It is in
 python <skill directory>/scripts/check_docs.py docs/
 ```
 
-It reports identifiers that nothing defines or that are defined twice,
-requirements no story covers, stories with no criterion, decisions missing from
-the index, and pointers to files that are not there. Fix what it reports before
-presenting. A clean run is not a validated artifact: whether a criterion is
-observable or a requirement invented is still read by hand. When the user asks
-what is left, answer from `check_docs.py --status docs/`, not from memory.
+It reports undefined or conflicting IDs, requirements no story covers, stories
+with no criterion, decisions missing from the index and broken file paths.
+Fix the issues before presenting. Check by hand that criteria are observable
+and requirements have a source. When the user asks what is left, answer
+from `check_docs.py --status docs/`, not from memory.
 
 End every artifact presentation with this line, in the working language:
 
