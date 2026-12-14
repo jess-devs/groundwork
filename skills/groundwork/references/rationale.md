@@ -20,10 +20,9 @@ refinement; it goes back to `02-requisitos.md` for approval.
 
 ## Working language
 
-A path that changes with the language of the project is a path nothing else can
-point at: not `AGENTS.md`, not another artifact, not a reader who has seen one
-of these repositories before. That is why file names and mode names are never
-translated while everything a person reads as a sentence is.
+Projects can mix English and Spanish file names. Renaming a file breaks links
+to it. Keeping existing paths and indexing each document lets readers find it
+in any working language.
 
 ## Scale
 
@@ -65,13 +64,10 @@ traceability.
 
 An artifact that has not been checked is a draft.
 
-Half of the checklist is structural and does not need judgement, so the checker
-does it. It reads only identifiers and file names, the two things this skill
-never translates, so it behaves the same in every working language. It cannot
-tell whether a criterion is observable, whether a requirement was invented, or
-whether a decision lists an alternative nobody considered. What it can tell is
-whether what you wrote points at something real, which is the half that was
-never worth taking on trust.
+The checker handles the structural half of the checklist. It reads identifiers,
+paths, story fields and verification rows to check that references resolve.
+Review the content to confirm that criteria are observable, requirements reflect
+what was agreed and decisions record alternatives that were considered.
 
 Checking silently is indistinguishable from not checking, hence the line. `N`
 is not a number you choose: anyone can count it against the checklist. A count

@@ -3,7 +3,7 @@ name: groundwork
 description: "Turns an idea or a feature request into approved, versioned documentation before any code is written, then keeps the implementation tied to that documentation. Use this whenever someone wants to start a new project, add a feature to an existing codebase, plan before coding, write requirements or user stories, pick a methodology, or record an architecture decision. Use it especially when the request is vague enough that writing code immediately would mean guessing, and when someone asks to skip the documentation or wants the code written straight away. Use it whenever the repository already contains a docs/ folder in the format below, including for work that is not documentation at all: fixing a bug, changing configuration, verifying or closing an acceptance criterion, or handing part of the work to another skill and taking it back. Those are the moments the recorded decisions exist to govern, and the moments they are most often bypassed."
 license: Apache-2.0
 metadata:
-  version: 0.8.0
+  version: 0.9.0
 ---
 
 # Groundwork
@@ -18,15 +18,14 @@ before the next change.**
 
 ## Working language
 
-Write every artifact **and every message** in the language the user writes in;
-after a summary, check it again.
+Use the user's language for messages and documents unless you agree on a
+different document language. Keep the checker keys shown in the templates.
+Recheck the working language after a summary.
 
-Never translated: file and
-directory names (`00-contexto.md`, `features/`, `historias.md`; the feature slug
-itself is in the working language), and the mode names `new-project` / `adopt`
-/ `new-feature`. Everything else is translated, including story status
-(`pendiente`, `en progreso`, `verificada`) and results (`pasa` / `falla` /
-`bloqueado`).
+Look up each Spanish path or its English equivalent in `references/templates.md`.
+Follow existing names and conventions. For new projects, use English names for
+English documents and Spanish names otherwise unless specified. Keep `features/`,
+IDs and mode names fixed.
 
 ## Execution contract
 
@@ -208,18 +207,14 @@ Never guess the mode from the wording of the request alone.
 
 Before asking the user anything about the feature:
 
-1. Read `docs/` if it exists, starting with `00-contexto.md`,
-   `03-arquitectura.md` and any `features/*/decisiones.md`. These are closed
-   decisions: do not reopen them on preference. If the code contradicts what is
-   written, report the divergence and ask which one is wrong. Never edit a
-   recorded decision without saying what diverged.
-2. Read enough of the code to state, in three sentences, what the system does,
-   how it is layered, and what conventions it follows.
-3. Report that summary and ask the user to correct it.
-
-In `adopt` mode, offer to reconstruct `00-contexto.md` through `04-calidad.md`
-from the code, marking every reconstructed statement as inferred. Do not start
-feature work until the user has reviewed it.
+1. Read existing `docs/`, starting with context, architecture and feature
+   decisions. Follow settled decisions. Report any conflict with the code
+   before editing a decision.
+2. Read the code and summarize its purpose, layers and conventions in three sentences.
+3. In `new-feature`, ask only about gaps or conflicts that affect the feature.
+   Proceed to Phase 3 without reconfirming the summary.
+   In `adopt`, ask for corrections and offer to reconstruct documents 00–04.
+   Mark every inference and wait for the user's review before feature work.
 
 ## The gate
 

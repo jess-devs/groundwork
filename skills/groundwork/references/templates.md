@@ -13,19 +13,35 @@ it is, kept word for word under one first line: "Supplied by the user on
 <date>; original text, unedited." Point at it from the `AGENTS.md` table. It is
 quoted, not rewritten into these templates, and the checker skips it.
 
-Use these structures exactly. Translate the headings into the user's working
-language; keep the file names fixed.
+## Names and language
 
-Translate into the working language everything a person reads as prose:
-headings, story status, verification results, descriptions, evidence. A status
-shown here as `pending` is written `pendiente` in a Spanish project.
+Look up each document by either name in the table, including documents in the
+examples below. Keep existing files in place. If both names exist in the same
+folder, report the conflict before choosing one. Use the repository's convention
+for new files. Where none exists, use English names for English documents and
+Spanish names otherwise unless the project specifies a convention.
 
-Two things are fixed identifiers and are never translated, because an agent or a
-person opening the repository months from now has to find them without being told
-where they are: file and directory names, and the mode names
-`new-project` / `adopt` / `new-feature`. Everything else read as a sentence is
-translated, including the verification results `pass` / `fail` / `blocked`,
-written `pasa` / `falla` / `bloqueado`.
+| Spanish | English |
+| --- | --- |
+| `00-contexto.md` | `00-context.md` |
+| `01-alcance.md` | `01-scope.md` |
+| `02-requisitos.md` | `02-requirements.md` |
+| `03-arquitectura.md` | `03-architecture.md` |
+| `04-calidad.md` | `04-quality.md` |
+| `referencias/` | `references/` |
+| `requisitos.md` | `requirements.md` |
+| `historias.md` | `stories.md` |
+| `decisiones.md` | `decisions.md` |
+
+Keep `features/<slug>/` and `plan.md` in both layouts. Use the actual paths
+in the documentation index and references to other files. Keep identifiers and
+mode names fixed. Write the slug, headings, story statuses and evidence in the
+agreed document language. For example, use `pendiente` for `pending` in Spanish.
+
+For documents in other languages, keep `Covers:`, `**Status.**` and the
+`Result` column with its English result codes. Translate the story status
+value and write the evidence in the document language. French stories may
+use `Couvre :` immediately below the story heading and `**Statut.**` for status.
 
 Every artifact starts with the same header block, no exceptions, including
 `decisiones.md`:
@@ -165,8 +181,9 @@ The system must <capability>.
 
 ## features/&lt;slug&gt;/historias.md
 
-Each requirement becomes one or more stories. Keep the requirement visible so
-traceability survives.
+Each requirement becomes one or more stories. List the requirement IDs under
+the story heading on a `Covers:` line (`Cubre:` in Spanish). Start each
+criterion list item with its ID. Put cross-references in the description.
 
 ```markdown
 # User stories
@@ -295,14 +312,17 @@ Which attributes matter for this system and why, each tied to an RNF.
 | HU-04 | CA-04.1: Stored password is not readable  | blocked | 2026-03-04 | needs DB access        |
 ```
 
-Result is `pass`, `fail` or `blocked`, written in the working language (Spanish:
-`pasa`, `falla`, `bloqueado`).
-Evidence describes what was observed: what was clicked, what was measured, what
-was seen. "Guaranteed by the design" is not evidence; it is the reason to write
-`blocked`.
+Fill in all five cells. Use `pass`, `fail` or `blocked` in the `Result` column.
+In Spanish, use `Resultado` with `pasa`, `falla` or `bloqueado`. Record what
+you observed in the evidence. If the design suggests a result you could not
+verify, record `blocked` and explain what prevented verification.
 
-A criterion recorded as failed or blocked is a normal outcome and stays in the
-log. A log with only passes is a log nobody used.
+Append observations and reopenings in order and keep earlier rows. The last
+valid row for each identifiable criterion determines its current result. For
+grouped rows, list the story IDs in the first cell and the criterion IDs in the
+second. Separate IDs with commas. Use a colon or em dash before an optional
+description. A later row changes the result only for the IDs it lists. If
+features reuse an ID, check the evidence to identify the feature the row covers.
 
 ---
 

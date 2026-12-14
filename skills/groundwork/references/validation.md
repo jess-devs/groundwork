@@ -26,6 +26,40 @@ named after the file. It is knowable before the check starts and can be counted
 back against this page. The other two name what they refer to, always. A count
 standing on its own is the part of the report that nobody can check.
 
+Apply the same checklist to both [file names](templates.md#names-and-language).
+For example, `--count stories.md` and `--count historias.md` both include the
+common and story checks.
+
+Use these Markdown conventions for the checker.
+
+- Under a `HU-` heading, list requirement IDs with `Covers:` or `Cubre:`.
+  On the first line, you can also use `Couvre : RF-01, RNF-02`. To count a
+  linked ID toward coverage, link to the feature's own requirements file.
+- Declare each `CA-<story-number>.<n>` at the start of a list item in its
+  story. The checker skips criterion declarations and coverage fields in
+  `Notes` or `Notas`, including under nested headings. Story status comes
+  from `**Status.**`, `**Estado.**` or `**Statut.**`. A missing field appears
+  as `?`.
+- Put the story, criterion, result, date and evidence in that order. Along with
+  `Result` and `Resultado`, the checker accepts `Estado`, `Outcome` and
+  `Veredicto` as result column headings. It skips measurement tables with
+  headings such as `Duration` and flags unfamiliar result headings on rows
+  with story or criterion IDs. See the [verification template](templates.md#04-calidadmd).
+- Begin the criterion cell with the IDs to update. Separate IDs with commas or
+  use an ascending range within a story, such as `CA-01.1 to CA-01.3` or
+  `CA-01.1 a CA-01.3`. A descending range invalidates the row. If the report
+  excludes an ambiguous ID, review its declarations and the cited log rows.
+- `--status` summarizes the last valid result for each criterion. It reports
+  unknown result codes until a later valid row replaces them. Incomplete
+  rows remain errors. A date or evidence cell containing only `-`, `–` or `—`
+  counts as empty. Review flagged rows before relying on the totals. Read the
+  original log to check past results and judge the evidence.
+- Simple relative Markdown links resolve from the containing file. For code
+  spans, qualify local directory pointers with `./`, `../`, `docs/` or
+  `features/`. Bare directory examples and generic feature file names in
+  project indexes can be descriptive. Check anchors and unusual paths by hand.
+  User-supplied material under `references/` or `referencias/` is skipped.
+
 ## Before opening any phase
 
 - [ ] The change is big enough that documenting it is worth less than the
@@ -119,7 +153,7 @@ standing on its own is the part of the report that nobody can check.
 ## 04-calidad.md
 
 - [ ] Every quality attribute traces to a non-functional requirement.
-- [ ] The verification log has one row per criterion, not one row per story.
+- [ ] Each verification row identifies every criterion its evidence covers.
 - [ ] Failures are recorded, not removed.
 
 ## Before implementation

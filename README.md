@@ -55,7 +55,8 @@ agent CLIs.
 
 ## How it works
 
-Groundwork writes these files and keeps them true as the code changes:
+Groundwork creates and updates these files as the project changes. The tree
+uses Spanish names. See the [English and Spanish file names](skills/groundwork/references/templates.md#names-and-language).
 
 ```
 docs/
@@ -93,12 +94,21 @@ It fails on references to requirements, stories, criteria or decisions that
 don't exist, identifiers defined twice, requirements no story covers, stories
 with no criterion, and pointers to missing files. Two more modes:
 
-- `--status docs/` lists each story's status and the current result of every
-  criterion, so "what's left?" is answered from the files.
+- `--status docs/` shows story statuses and counts the last valid result per
+  criterion in log order. It identifies criteria without a result, points to the
+  source rows for failures and blockers, and excludes duplicate criterion IDs
+  from the totals. Evidence stays in the log.
 - `--count <file>` gives the number of checklist items that apply to a file.
 
-It reads only identifiers and file names, so it works in any language. Whether a
-criterion is observable is still for a person to judge.
+All modes accept Spanish and English names in the same tree. Keep one name per
+document in its designated folder. `--status` reports when a recognized project
+has no stories and exits with code 0. Structural errors and invalid or ambiguous
+status records return code 1. If the status report lists errors, review the
+flagged rows before relying on the totals. A missing directory or a file read
+error returns code 2.
+
+Review each criterion for observable behavior and check that the evidence
+supports the result. See the [Markdown conventions in the validation guide](skills/groundwork/references/validation.md).
 
 ## When to use it
 
@@ -109,22 +119,22 @@ on itself; its changelog does that job.
 
 ## How it was measured
 
-Each mistake above was replayed with the previous version (0.7.0) and with this
-one, on the same model. The previous version made 9 of the 11 again; in the
-other two, both versions did it right. Three of them were replayed five more
-times per version on DeepSeek V4 Flash, which is what the chart shows.
+Versions 0.7.0 and 0.8.0 ran the same 11 cases on the same model. Version
+0.7.0 repeated 9 mistakes. Both versions handled the other two cases correctly.
+The chart shows five more runs per version for each of three cases on
+DeepSeek V4 Flash.
 
-One trade-off came out of ten runs per version: the new version mentions
-blocked work more often, because it now reopens criteria. A rule written to
-curb that made it worse and was removed. The [changelog](CHANGELOG.md) has
-every run.
+In ten runs per version, 0.8.0 reported blocked work more often because it
+reopened criteria. A rule to curb those reports increased them and was removed.
+See the [run results in the changelog](CHANGELOG.md).
 
 ## Working language
 
-Documents are written in your language. File names and the mode names
-(`new-project`, `adopt`, `new-feature`) never change, so tools and people can
-find them. Those names are in Spanish because the skill was written in Spanish
-first; `AGENTS.md` lists every file and what it holds.
+Groundwork writes documents in your language unless you specify another. It
+uses the repository's naming convention. New projects use English file names
+for English documents and Spanish names for other languages unless you specify
+a convention. Identifiers and mode names (`new-project`, `adopt`, `new-feature`)
+stay fixed.
 
 ## Limitations
 

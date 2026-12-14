@@ -62,8 +62,10 @@ to call the first version finished?
 
 ## Phase 3: new feature on an existing system
 
-Ask these only after reconnaissance, and lead with your summary of the codebase
-so the user is correcting rather than explaining.
+After reconnaissance, summarize the codebase. In `new-feature`, use these
+questions for gaps or conflicts that affect the feature, then propose a slice
+for approval. In `adopt`, wait for the user to review the reconstructed
+documents before proposing a slice.
 
 **Fit.** What part of the current system does this touch? Is there an existing
 flow it extends, or is it genuinely new territory?

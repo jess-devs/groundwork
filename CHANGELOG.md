@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.9.0 - Unreleased
+
+- Use English and Spanish file names in the same tree. All three checker modes
+  report conflicting names, and checks skip `references/` and `referencias/`.
+- In `--status`, a grouped reopening and a later pass count as one current
+  result for that criterion. The report lists failures, blockers and criteria
+  without results, flags invalid rows by line, and identifies any duplicate
+  criterion IDs it excludes. A project with no stories exits with code 0.
+- Coverage uses explicit fields and links to local feature requirements. Notes
+  and verification descriptions can reference IDs without updating them. Path
+  checks include simple Markdown links and skip bare directory examples.
+- In `new-feature`, ask about gaps and conflicts that affect the feature.
+  In `adopt`, wait for the user's review of the reconstructed documents.
+- `--selftest` checks mixed file names, coverage, status reports and the skill's
+  size with LF and CRLF line endings.
+
 ## 0.8.0 - 2026-11-23
 
 The first changes taken from real sessions rather than from a suite or a
