@@ -36,10 +36,12 @@ Use these Markdown conventions for the checker.
   On the first line, you can also use `Couvre : RF-01, RNF-02`. To count a
   linked ID toward coverage, link to the feature's own requirements file.
 - Declare each `CA-<story-number>.<n>` at the start of a list item in its
-  story. The checker skips criterion declarations and coverage fields in
-  `Notes` or `Notas`, including under nested headings. Story status comes
-  from `**Status.**`, `**Estado.**` or `**Statut.**`. A missing field appears
-  as `?`.
+  story. An ID immediately after a leading checkbox (`[ ]`, `[x]` or `[X]`)
+  also declares a criterion, including in tracking sections outside `Notes`
+  or `Notas`. The checker skips declarations and coverage fields in those
+  notes sections, including under nested headings. Record verification
+  results in the quality log. Story status comes from `**Status.**`,
+  `**Estado.**` or `**Statut.**`. A missing field appears as `?`.
 - Put the story, criterion, result, date and evidence in that order. Along with
   `Result` and `Resultado`, the checker accepts `Estado`, `Outcome` and
   `Veredicto` as result column headings. It skips measurement tables with
@@ -47,8 +49,18 @@ Use these Markdown conventions for the checker.
   with story or criterion IDs. See the [verification template](templates.md#04-calidadmd).
 - Begin the criterion cell with the IDs to update. Separate IDs with commas or
   use an ascending range within a story, such as `CA-01.1 to CA-01.3` or
-  `CA-01.1 a CA-01.3`. A descending range invalidates the row. If the report
-  excludes an ambiguous ID, review its declarations and the cited log rows.
+  `CA-01.1 a CA-01.3`. Use the IDs exactly as declared. Range expansion
+  requires digits `0`–`9` in both suffixes and consistent padding. The first
+  suffix sets the minimum width, so `CA-01.09 to CA-01.11` starts at `.09`
+  and `CA-01.9 to CA-01.11` starts at `.9`. A descending range or a range
+  that violates either expansion rule invalidates the entire row. For
+  example, `CA-01.01 to CA-01.3` has inconsistent padding. A range with
+  identical endpoint IDs is treated as a single ID.
+- The checker rejects ranges longer than the number of distinct criterion
+  IDs declared for that story before expanding them. Every ID in the row,
+  including each ID inside a range, must have exactly one declaration and
+  belong to a story listed in the first cell. If any check fails, the whole
+  row is skipped and previous results stand. Repeated IDs count once.
 - `--status` summarizes the last valid result for each criterion. It reports
   unknown result codes until a later valid row replaces them. Incomplete
   rows remain errors. A date or evidence cell containing only `-`, `–` or `—`
