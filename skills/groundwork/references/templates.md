@@ -183,7 +183,8 @@ The system must <capability>.
 
 Each requirement becomes one or more stories. List the requirement IDs under
 the story heading on a `Covers:` line (`Cubre:` in Spanish). Start each
-criterion list item with its ID. Put cross-references in the description.
+criterion list item with its ID, after the checkbox if it has one. Put
+cross-references in the description.
 
 ```markdown
 # User stories

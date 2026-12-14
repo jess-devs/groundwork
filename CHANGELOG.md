@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.9.1 - 2026-12-13
+
+- Recognize criterion IDs after leading checkboxes as declarations, including
+  in tracking sections outside `Notes` or `Notas`. Verification results come
+  from the quality log.
+- Require digits `0`–`9` and consistent padding when expanding criterion
+  ranges in the quality log. Reject the entire row if either requirement fails.
+- Report malformed ranges before missing declarations, distinguish descending
+  ranges from inconsistent padding, and show a prefix and digit count for long IDs.
+- Check range length against the story's distinct criterion IDs before
+  expansion. If any ID is missing, ambiguous or belongs to a story omitted
+  from the row, keep all previous results and report the offending ID.
+
 ## 0.9.0 - 2026-12-13
 
 - Use English and Spanish file names in the same tree. All three checker modes
