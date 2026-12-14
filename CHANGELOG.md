@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.10.0 - 2026-12-14
+
+- Check decision IDs independently of story numbering. After merging branches,
+  run the checker on the combined tree to catch duplicate global IDs.
+- Repositories that reuse decision IDs across features may now fail validation.
+  If each feature numbers its own decisions, add `> Numbering: local` or
+  `> Numeración: local` to each affected file's header. Give each occurrence
+  its own [index entry with a path](skills/groundwork/references/templates.md#decision-numbering).
+- Keep decision entries in the architecture index. The checker ignores
+  entries under `Notes` or `Notas` and accepts bold Markdown links.
+- Record the next step and approval limits in the plan when work changes hands.
+  Recheck affected results when concurrent work or a partial merge calls the
+  evidence into question.
+
 ## 0.9.1 - 2026-12-13
 
 - Recognize criterion IDs after leading checkboxes as declarations, including

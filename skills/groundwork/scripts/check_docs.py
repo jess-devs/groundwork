@@ -10,6 +10,7 @@ Whether the evidence supports a result is still read by hand.
     python check_docs.py --selftest
 """
 
+import posixpath
 import re
 import sys
 from collections import Counter
@@ -59,7 +60,9 @@ def read_markdown(path):
 
 def display_id(ident):
     return re.sub(
-        r"\d{25,}", lambda part: "%s... (%d digits)" % (part[0][:16], len(part[0])), ident
+        r"\d{25,}",
+        lambda part: "%s... (%d digits)" % (part[0][:16], len(part[0])),
+        ident,
     )
 
 
@@ -100,16 +103,14 @@ def project(docs):
     if not artifacts:
         raise ValueError(
             "%s: no recognized Groundwork documents. "
-            "Add a document such as 00-context.md or 00-contexto.md."
-            % docs
+            "Add a document such as 00-context.md or 00-contexto.md." % docs
         )
     folders = {p.parent for p in artifacts}
     for p in md:
         if p.parent.parent == docs / "features" and p.parent not in folders:
             raise ValueError(
                 "%s: no recognized feature documents. "
-                "Use a Groundwork name such as historias.md or stories.md."
-                % p.parent
+                "Use a Groundwork name such as historias.md or stories.md." % p.parent
             )
     return md, artifacts
 
@@ -117,9 +118,7 @@ def project(docs):
 def without_notes(body):
     kept = []
     start = 0
-    for note in re.finditer(
-        r"^(#{1,6})[ \t]+(?:Notes|Notas)\b.*$", body, re.I | re.M
-    ):
+    for note in re.finditer(r"^(#{1,6})[ \t]+(?:Notes|Notas)\b.*$", body, re.I | re.M):
         if note.start() < start:
             continue
         kept.append(body[start : note.start()])
@@ -193,6 +192,77 @@ def missing_paths(p, text, docs, feature_names):
             yield ref
 
 
+def decision_numbering(text):
+    values = []
+    for line in text.lstrip().splitlines():
+        if not line.lstrip().startswith(">"):
+            break
+        match = re.fullmatch(
+            r"\s*>\s*(?:(?:Numbering|Numeración)\s*:"
+            r"|\*\*(?:Numbering|Numeración)\s*(?:\*\*:|:\*\*))\s*(.*)",
+            line,
+            re.IGNORECASE,
+        )
+        if match:
+            values.append(match[1].strip().lower())
+    if len(values) > 1:
+        raise ValueError("Keep only one Numbering or Numeración field in the header.")
+    if values and values[0] not in ("global", "local"):
+        raise ValueError("Set Numbering or Numeración to global or local.")
+    return values[0] if values else "global"
+
+
+def decision_index(text):
+    # Older indexes and translated documents may have no recognizable heading.
+    body = without_notes(text)
+    sections = []
+    for heading in re.finditer(
+        r"^(#{1,6})[ \t]+(?:Decisions|Decisiones|Decision index|[ÍI]ndice de decisiones)"
+        r"[ \t]*#*[ \t]*$",
+        body,
+        re.I | re.M,
+    ):
+        end = re.compile(r"^#{1,%d}[ \t]+" % len(heading[1]), re.M)
+        next_heading = end.search(body, heading.end())
+        stop = next_heading.start() if next_heading else None
+        sections.append(body[heading.end() : stop])
+    return "\n".join(sections) if sections else body
+
+
+def decision_entries(index, docs):
+    # The first ID names the decision. A mention in its description cannot
+    # stand in for another decision's index entry.
+    for line in index.splitlines():
+        start = re.match(
+            r"^\s*(?:\||[-*+]|\d+[.)])?\s*(?:\*\*)?\[?(?:\*\*|`)?(AD-\d+(?:\.\d+)?)\b",
+            line,
+        )
+        if not start:
+            continue
+        direct, paths = set(), set()
+        for label, target in re.findall(r"\[([^\]]*)" + LINK.pattern, line):
+            if any(ad != start[1] for ad in ID.findall(label) if ad.startswith("AD-")):
+                continue
+            ref = unquote(re.split(r"[?#]", target.strip("<>"))[0])
+            if label.strip(" `*") == start[1]:
+                direct.add(ref)
+            else:
+                paths.add(ref)
+        for ref in PATHISH.findall(line):
+            if ref.startswith(docs.name + "/"):
+                ref = ref[len(docs.name) + 1 :]
+            paths.add(ref)
+        # An explicit link on the ID takes precedence over a path in the description.
+        targets = {
+            posixpath.normpath(posixpath.join(docs.name, ref))
+            for ref in direct or paths
+            if not re.match(r"^[\w+.-]+:", ref)
+            and Path(ref).name in ("decisiones.md", "decisions.md")
+        }
+        if len(targets) == 1:
+            yield start[1], targets.pop()
+
+
 def check(docs):
     docs = docs.resolve()
     root = docs.parent
@@ -201,37 +271,60 @@ def check(docs):
     text = {p: read_markdown(p) for p in md + entry}
 
     where, blocks = {}, {}
+    out = []
+    decisions, local = set(), set()
     for p in md:
         parts = p.relative_to(docs).parts
         scope = parts[1] if parts[0] == "features" and len(parts) > 2 else ""
+        rel = p.relative_to(root).as_posix()
+        if p == artifacts.get(p.with_name("decisiones.md")):
+            decisions.add(rel)
+            try:
+                if decision_numbering(text[p]) == "local":
+                    local.add(rel)
+            except ValueError as error:
+                out.append(f"{rel}: {error}")
         for m in HEADING.finditer(text[p]):
-            where.setdefault(m.group(1), []).append(
-                (p.relative_to(root).as_posix(), scope)
-            )
+            where.setdefault(m.group(1), []).append((rel, scope))
         if p == artifacts.get(p.with_name("historias.md")):
             blocks[p] = list(story_blocks(text[p]))
             for _, _, declared in blocks[p]:
                 for ca in declared:
-                    where.setdefault(ca, []).append(
-                        (p.relative_to(root).as_posix(), scope)
-                    )
+                    where.setdefault(ca, []).append((rel, scope))
     defined = set(where)
 
     numbered_globally = len({s for _, s in where.get("HU-01", [])}) <= 1
-    out = []
+    repeated_local = set()
     for ident, locs in sorted(where.items()):
+        if len(locs) < 2:
+            continue
         scopes = [s for _, s in locs]
-        clash = len(scopes) > len(set(scopes)) or "" in scopes or numbered_globally
-        if len(locs) > 1 and clash:
-            out.append(
-                "%s is defined in more than one place: %s"
-                % (display_id(ident), ", ".join(f for f, _ in locs))
-            )
+        same_scope = len(scopes) > len(set(scopes)) or "" in scopes
+        hint = ""
+        if ident.startswith("AD-"):
+            if not same_scope and all(f in local for f, _ in locs):
+                repeated_local.add(ident)
+                continue
+            if same_scope:
+                hint = ". Give each decision a unique ID."
+            else:
+                hint = (
+                    ". Renumber the decisions or set '> Numbering: local' in each "
+                    "decision file if each feature has its own sequence."
+                )
+        elif not same_scope and not numbered_globally:
+            continue
+        out.append(
+            "%s is defined in more than one place: %s%s"
+            % (display_id(ident), ", ".join(f for f, _ in locs), hint)
+        )
     feature_names = {p.name for p in artifacts.values() if p.parent != docs}
     for p in md + entry:
         rel = p.relative_to(root).as_posix()
         for missing in sorted(set(ID.findall(text[p])) - defined):
-            out.append("%s: %s is referenced and defined nowhere" % (rel, display_id(missing)))
+            out.append(
+                "%s: %s is referenced and defined nowhere" % (rel, display_id(missing))
+            )
         for ref in sorted(missing_paths(p, text[p], docs, feature_names)):
             out.append("%s: points at %s, which does not exist" % (rel, ref))
         if p in md and not text[p].lstrip().startswith(">"):
@@ -245,11 +338,15 @@ def check(docs):
         hist = artifacts.get(d / "historias.md")
         covered = set()
         if hist and not blocks[hist]:
-            out.append("%s: add a story heading with an HU ID, such as '## HU-01'." % hist)
+            out.append(
+                "%s: add a story heading with an HU ID, such as '## HU-01'." % hist
+            )
         for hu, body, declared in blocks.get(hist, []):
             covered.update(coverage(without_notes(body), reqs))
             if not declared:
-                out.append("%s: %s has no acceptance criterion" % (d.name, display_id(hu)))
+                out.append(
+                    "%s: %s has no acceptance criterion" % (d.name, display_id(hu))
+                )
         required = {
             m.group(1)
             for m in HEADING.finditer(text.get(reqs, ""))
@@ -258,26 +355,25 @@ def check(docs):
         for rid in sorted(required - covered):
             out.append("%s: %s is covered by no story" % (d.name, display_id(rid)))
 
-    # Decisions are matched by identifier alone, so two features numbering their
-    # own AD-01 share one index entry. Prefix the slug if that ever bites.
     architecture = artifacts.get(
         docs / "03-arquitectura.md", docs / "03-arquitectura.md"
     )
-    index = ID.findall(text.get(architecture, ""))
-    for p in md:
-        if p != artifacts.get(p.with_name("decisiones.md")):
+    index = decision_index(text.get(architecture, ""))
+    index_path = architecture.relative_to(root).as_posix()
+    indexed = set(ID.findall(index))
+    entries = set(decision_entries(index, docs)) if repeated_local else set()
+    for ad, locs in sorted(where.items()):
+        if not ad.startswith("AD-"):
             continue
-        for ad in sorted(
-            {
-                m.group(1)
-                for m in HEADING.finditer(text[p])
-                if m.group(1).startswith("AD-")
-            }
-        ):
-            if ad not in index:
+        for f in sorted({f for f, _ in locs} & decisions):
+            if ad not in indexed:
                 out.append(
                     "%s: %s is missing from the index in %s"
-                    % (p.relative_to(root).as_posix(), display_id(ad), architecture.name)
+                    % (f, display_id(ad), index_path)
+                )
+            elif ad in repeated_local and (ad, f) not in entries:
+                out.append(
+                    f"{index_path}: link {display_id(ad)} to {f} in the same index entry."
                 )
     return out
 
@@ -314,7 +410,8 @@ def criteria(cell, story_counts, owners):
     def add(ca):
         if ca not in owners:
             raise ValueError(
-                "%s has no declaration. Use a criterion ID declared in a story" % display_id(ca)
+                "%s has no declaration. Use a criterion ID declared in a story"
+                % display_id(ca)
             )
         found[ca] = None
 
@@ -342,7 +439,9 @@ def criteria(cell, story_counts, owners):
             try:
                 start, last = int(first), int(last_suffix)
             except ValueError:
-                raise ValueError("%s exceeds the integer conversion limit" % span) from None
+                raise ValueError(
+                    "%s exceeds the integer conversion limit" % span
+                ) from None
             width = len(first)
             end_width = max(width, len(str(last)))
             if last < start:
@@ -419,7 +518,9 @@ def status(docs):
             label = values[-1] if values else "?"
             labels.append("%s %s" % (display_id(hu), label.strip()))
             if not declared:
-                issues.append("%s: %s has no acceptance criterion" % (hist, display_id(hu)))
+                issues.append(
+                    "%s: %s has no acceptance criterion" % (hist, display_id(hu))
+                )
             for ca in declared:
                 owners.setdefault(ca, []).append(hist.parent.name)
         if not labels:
@@ -431,7 +532,9 @@ def status(docs):
             total += len(labels)
 
     if not total and not issues:
-        out.append("No stories yet. Add stories.md or historias.md in a feature folder.")
+        out.append(
+            "No stories yet. Add stories.md or historias.md in a feature folder."
+        )
     if total:
         out.append("Stories: %d" % total)
 
@@ -441,7 +544,9 @@ def status(docs):
             "Excluded criterion IDs with multiple declarations: %d" % len(ambiguous)
         )
         for ca in sorted(ambiguous):
-            issues.append("  %s declared in %s" % (display_id(ca), ", ".join(owners[ca])))
+            issues.append(
+                "  %s declared in %s" % (display_id(ca), ", ".join(owners[ca]))
+            )
 
     story_counts = Counter(ca[3:].split(".")[0] for ca in owners)
     latest, invalid = {}, {}
@@ -514,7 +619,8 @@ def status(docs):
             if result not in ("pass", "pasa"):
                 hu = "HU-" + ca[3:].split(".")[0]
                 out.append(
-                    "  %s %s: %s (%s) %s" % (display_id(hu), display_id(ca), result, date, location)
+                    "  %s %s: %s (%s) %s"
+                    % (display_id(hu), display_id(ca), result, date, location)
                 )
     unlogged = sorted(owners.keys() - ambiguous - latest.keys())
     if unlogged:
@@ -553,6 +659,123 @@ def selftest():
         base = Path(tmp)
         tree(base, clean)
         assert check(base / "docs") == [], check(base / "docs")
+        arch = "docs/03-arquitectura.md"
+        for rows in (
+            "## Notas\n### Decisions\nAD-01\n",
+            "## Decisiones\n### Notas\n#### Detalles\nAD-01\n",
+            "## Índice de decisiones\n## Resumen\nAD-01\n",
+        ):
+            tree(base, {arch: "> Estado: aprobado\n\n" + rows})
+            found = check(base / "docs")
+            missing = "AD-01 is missing from the index in " + arch
+            assert any(missing in m for m in found), found
+        tree(base, {arch: "> draft\n## Décisions\nAD-01\n## Notes\n### Decisions\n"})
+        assert not check(base / "docs")
+
+    with tempfile.TemporaryDirectory() as tmp:
+        docs = Path(tmp) / "docs"
+        a = "features/pago/decisiones.md"
+        b = "features/reserva/decisions.md"
+        es = "> Estado: aprobado\n> Numeración: local\n"
+        en = "> Status: approved\n> Numbering: local\n"
+        one = f"- [AD-01](./{a}#ad-01)\n"
+        two = f"| `AD-01` | Store | `{b}` |\n"
+        index = "03-architecture.md"
+
+        def decisions(first, second, rows=one + two):
+            tree(
+                docs,
+                {
+                    a: first + "\n## AD-01\n",
+                    b: second + "\n## AD-01\n",
+                    index: "> draft\n\n" + rows,
+                },
+            )
+            return check(docs)
+
+        # Local decisions with global stories. Each row must match both ID and path.
+        tree(
+            docs,
+            {
+                "features/pago/historias.md": "> draft\n## HU-01\n1. CA-01.1\n",
+                "features/reserva/stories.md": "> draft\n## HU-02\n1. CA-02.1\n",
+            },
+        )
+        assert not decisions(es, en)
+        bold = f"- **[AD-01]({a}#ad-01)** See `{b}`\n| **[AD-01]({b})** | Store |\n"
+        assert not decisions(es, en, bold)
+        for title in ("Decisions", "Decisiones", "Decision index", "Índice de decisiones"):
+            section = f"## {title}\n### Payments\n" + one
+            hidden = section + "### Notes\n#### Archive\n" + two
+            found = decisions(es, en, hidden)
+            expected = f"docs/{index}: link AD-01 to docs/{b}"
+            assert len(found) == 1 and found[0].startswith(expected), found
+            assert not decisions(es, en, hidden + "### Booking\n" + two)
+        assert not decisions(
+            "> **Numeración:** Local\n",
+            "> **Numbering**: LOCAL\n",
+            one.replace("./", "./../docs/") + two.lstrip("| "),
+        )
+        for file in (docs / a, docs / b, docs / index):
+            crlf = file.read_text(encoding="utf-8").replace("\n", "\r\n")
+            file.write_bytes(crlf.encode("utf-8"))
+        assert not check(docs)
+        descriptive = one.rstrip() + f" See `{b}`\n"
+        assert not decisions(es, en, descriptive + two)
+        for wrong in (
+            one,
+            one + "## Notes\n### Decisions\n" + two,
+            "## Decisions\n" + one + "## Summary\n" + two,
+            one + f"- **[AD-01]({a})** **[AD-01]({b})**\n",
+            descriptive,
+            one + f"AD-01 | `{a}` | `{b}`\n",
+            one + f"- [AD-01]({a}) [AD-01]({b})\n",
+            one + f"AD-01\n`{b}`\n",
+            one + two.replace("AD-01", "AD-010 (see AD-01)"),
+            one + f"- AD-01 see [AD-02]({b}#ad-02)\n",
+            one + two.replace("reserva", "otra-reserva"),
+        ):
+            found = decisions(es, en, wrong)
+            assert any(b in msg and "link AD-01" in msg for msg in found), found
+        assert not decisions(es, en, one + two.replace("features/", "docs/features/"))
+        for first in (
+            "> draft\n",
+            "> Numbering: global\n",
+            "> draft\n\n> Numbering: local\n",
+        ):
+            found = decisions(first, en)
+            assert len(found) == 1 and a in found[0] and b in found[0], found
+        for invalid, error in (
+            ("> Numbering: other\n", "Set Numbering"),
+            ("> **Numeración:** local extra\n", "Set Numbering"),
+            (es + "> Numbering: local\n", "Keep only one"),
+        ):
+            found = decisions(invalid, en)
+            assert any(a in msg and error in msg for msg in found), found
+        found = decisions(es + "\n## AD-01\n", en)
+        assert len(found) == 1 and "unique ID" in found[0], found
+
+        # Two branches with local stories can still collide on a global decision.
+        tree(
+            docs,
+            {
+                "features/pago/historias.md": clean["docs/features/pago/historias.md"],
+                "features/reserva/stories.md": clean["docs/features/pago/historias.md"],
+            },
+        )
+        for ad in ("AD-01", "AD-30"):
+            tree(
+                docs,
+                {
+                    a: f"> draft\n## {ad}\n",
+                    b: f"> draft\n## {ad}\n",
+                    index: "> draft\n" + (one + two).replace("AD-01", ad),
+                },
+            )
+            found = check(docs)
+            assert (
+                len(found) == 1 and ad in found[0] and a in found[0] and b in found[0]
+            ), found
 
     broken = dict(clean)
     broken["docs/features/reserva/requisitos.md"] += "\n### RF-02: cancelar\n"
@@ -710,16 +933,16 @@ def selftest():
         report(fail, 1, "04-quality.md:2: CA-01.1 has multiple declarations")
         tree(docs, {hist: story})
         for fence in ("~~~", "```"):
-            report(fence + "\n" + passed + fence * 2 + "\n" + fail, 0, "04-quality.md:5")
+            report(
+                fence + "\n" + passed + fence * 2 + "\n" + fail, 0, "04-quality.md:5"
+            )
         for row in (
             "| HU-01 | CA-01.1 | pass | d2 |   |",
             "| HU-01 | CA-01.1 | pass |   | orange notebook |",
             "| HU-01 | CA-01.1, CA-01.2 to CA-01.1 | pass | d2 | seen |",
             "| | | pass | d2 | seen |",
         ):
-            output = report(
-                fail + row, 1, "04-quality.md:3: invalid verification row"
-            )
+            output = report(fail + row, 1, "04-quality.md:3: invalid verification row")
             assert "fail 1" in output and "pass 1" not in output, output
         for placeholder in ("-", "–", "—"):
             for date, evidence in ((placeholder, "seen"), ("d2", placeholder)):
@@ -743,7 +966,9 @@ def selftest():
         for result in ("done", "arbitrary"):
             bad = "| HU-01 | CA-01.1 | %s | d2 | orange notebook |\n" % result
             output = report(fail + bad, 1, "04-quality.md:3: invalid result")
-            assert "Criteria by last valid result" in report(passed + bad, 1, "invalid result")
+            assert "Criteria by last valid result" in report(
+                passed + bad, 1, "invalid result"
+            )
             assert "fail 1" in output and result not in output, output
             report(fail + bad + passed, 0, "pass 1 (1 total)")
         report(
@@ -794,23 +1019,31 @@ def selftest():
         ):
             row = "| HU-01 | %s | pass | d2 | orange notebook |\n" % cell
             output = report(fail + row, 1, "04-quality.md:3: invalid verification row")
-            line = next(line for line in output.splitlines() if line.startswith("04-quality.md:3:"))
+            line = next(
+                line
+                for line in output.splitlines()
+                if line.startswith("04-quality.md:3:")
+            )
             if digit_limit and digit_limit < len(long_suffix):
                 problem = "exceeds the integer conversion limit"
             assert problem in line and len(line) < 200, line
             assert "CA-01.9876543210123456... (5000 digits)" in line, line
             assert long_suffix not in output, output
             assert "CA-01.1: fail (d1) 04-quality.md:2" in output, output
-        long_story = sparse.replace("## HU-010\n", "- %s: long suffix\n## HU-010\n" % long_id)
+        long_story = sparse.replace(
+            "## HU-010\n", "- %s: long suffix\n## HU-010\n" % long_id
+        )
         tree(docs, {hist: long_story})
         report(
             fail + "| HU-01 | %s to %s | pass | d2 | seen |\n" % (long_id, long_id),
-            0, "fail 1, pass 1 (2 total)",
+            0,
+            "fail 1, pass 1 (2 total)",
         )
         tree(docs, {hist: sparse})
         mixed = "| HU-01 | CA-01.1, CA-01.2 | pass | d2 | orange notebook |\n"
         report(
-            fail.replace("fail", "done") + mixed, 1,
+            fail.replace("fail", "done") + mixed,
+            1,
             "04-quality.md:2: invalid result for CA-01.1",
         )
         output = report(
@@ -822,17 +1055,20 @@ def selftest():
         assert criteria(high + ", " + high, Counter({"02": 2}), ids) == ids
         report(
             fail + "| HU-02 | %s | pass | d2 | seen |\n" % high,
-            0, "pass 2, fail 1 (3 total)",
+            0,
+            "pass 2, fail 1 (3 total)",
         )
         tree(docs, {hist: sparse + "## HU-01\n- CA-01.4: duplicate\n"})
         output = report(
-            fail + mixed.replace("CA-01.2", "CA-01.4"), 1,
+            fail + mixed.replace("CA-01.2", "CA-01.4"),
+            1,
             "04-quality.md:3: CA-01.4 has multiple declarations",
         )
         assert "fail 1 (1 total)" in output, output
         report(
             fail + "| HU-01 | CA-01.1 to CA-01.4 | pass | d2 | seen |\n",
-            1, "CA-01.1 to CA-01.4 exceeds",
+            1,
+            "CA-01.1 to CA-01.4 exceeds",
         )
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -867,11 +1103,18 @@ def selftest():
         expect(0, "fail 2, blocked 1 (3 total)", "--status", docs)
         expect(0, "HU-01 CA-01.1: fail (d3)", "--status", docs)
         tree(docs, {second: save + "## HU-01\n1. CA-01.1: duplicate\n"})
-        expect(1, "Excluded criterion IDs with multiple declarations: 1", "--status", docs)
+        expect(
+            1, "Excluded criterion IDs with multiple declarations: 1", "--status", docs
+        )
         expect(1, "CA-01.1 declared in save, search", "--status", docs)
         expect(1, "Criteria without a result (2): CA-01.2, CA-02.1", "--status", docs)
         tree(docs, {second: save, quality: "| HU-01 | CA-02.1 | pass | d | ok |\n"})
-        expect(1, "CA-02.1 belongs to HU-02. Use its story ID in the first cell.", "--status", docs)
+        expect(
+            1,
+            "CA-02.1 belongs to HU-02. Use its story ID in the first cell.",
+            "--status",
+            docs,
+        )
         annotated = (
             "| HU-01 | CA-01.1 (x), CA-01.2 (y): see CA-02.1 | pass | d | ok |\n"
         )

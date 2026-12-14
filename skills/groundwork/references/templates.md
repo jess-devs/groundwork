@@ -43,8 +43,7 @@ For documents in other languages, keep `Covers:`, `**Status.**` and the
 value and write the evidence in the document language. French stories may
 use `Couvre :` immediately below the story heading and `**Statut.**` for status.
 
-Every artifact starts with the same header block, no exceptions, including
-`decisiones.md`:
+Start every artifact, including `decisiones.md`, with these three lines.
 
 ```markdown
 > Status: draft | approved
@@ -52,10 +51,9 @@ Every artifact starts with the same header block, no exceptions, including
 > Mode: new-project | adopt | new-feature (these three stay in English)
 ```
 
-Every label and value in this block is prose and is translated: `Estado:
-borrador | aprobado`, `Última actualización:`, `Modo:`. The one exception is the
-three `Mode:` values themselves, which stay in English because Step 0 routes on
-them.
+Translate the labels and status (`Estado: borrador | aprobado`,
+`Última actualización:`, `Modo:`). Keep the three mode values in English for
+Step 0. Decision files can add a [numbering field](#decision-numbering).
 
 Mark anything inferred rather than confirmed with `[inferred]`, written
 `[inferido]` in the working language, at the end of the line. Readers must be
@@ -245,6 +243,11 @@ Group: who takes what, and which stories can proceed in parallel.
 What could force this plan to change.
 ```
 
+When work pauses or changes hands, note the current story, revision, next
+step and any approval still needed under Order. State what the next person
+or agent may do and who can approve the rest. Link to the verification log
+for the observations behind the current status.
+
 ---
 
 ## 03-arquitectura.md
@@ -266,19 +269,49 @@ Naming, layering, error handling, where business logic lives.
 
 ## Decisions
 
-Index of decisions, newest last, each linking to its entry in a
-features/*/decisiones.md file. Every decision recorded anywhere in the project
-appears here; this index is how someone finds them without knowing which
-feature they were made in, so it is updated in the same turn the decision is
-written.
+Add each decision to the index as you write it, newest last.
 ```
+
+### Decision numbering
+
+Decision IDs are global by default, regardless of story numbering. To number
+decisions within a feature, add `> Numbering: local` or `> Numeración: local`
+to the initial header of its `decisions.md` or `decisiones.md`. Use one field
+at most. Both labels accept `local` and `global`. The setting applies to
+every decision in the file, including superseded entries.
+
+Keep the index under `## Decisions` or `## Decisiones` in the architecture
+document. Entries under `Notes` or `Notas` do not count, even in subsections.
+
+An ID can repeat only in different features whose decision files all declare
+local numbering. In the architecture index, start each entry with its ID and
+put its relative path on the same line. For example, use one bullet per
+decision with a Markdown link.
+
+```markdown
+- [AD-01](features/payments/decisions.md#ad-01-payment-retries) Payment retries
+- [AD-01](features/booking/decisions.md#ad-01-slot-reservations) Slot reservations
+```
+
+In a table, the path can also go in backticks on the same row.
+
+```markdown
+| ID    | Decision          | File                             |
+| ----- | ----------------- | -------------------------------- |
+| AD-01 | Payment retries   | `features/payments/decisions.md` |
+| AD-01 | Slot reservations | `features/booking/decisions.md`  |
+```
+
+When citing a repeated ID from outside its feature, link to the decision
+so readers can tell which one you mean. Check references when moving a
+decision or changing a header. Either can change which entry an ID denotes.
 
 ---
 
 ## features/&lt;slug&gt;/decisiones.md
 
-Header block first, then one entry per decision. This is what stops a later
-session from reopening a settled question.
+Start with the header and follow the [numbering rules](#decision-numbering).
+Write one entry per decision.
 
 ```markdown
 ## AD-01: <the decision, stated as a sentence>
@@ -317,6 +350,13 @@ Fill in all five cells. Use `pass`, `fail` or `blocked` in the `Result` column.
 In Spanish, use `Resultado` with `pasa`, `falla` or `bloqueado`. Record what
 you observed in the evidence. If the design suggests a result you could not
 verify, record `blocked` and explain what prevented verification.
+
+For results from another session, identify the observer and the revision
+they checked in Evidence. If sessions shared a login or data, record the
+order of events and what ties the effect to the action under test. For
+example, if two sessions sold the same item, a lower stock count alone
+cannot tell you which sale succeeded. Look for a receipt or repeat the
+check with isolated stock.
 
 Append observations and reopenings in order and keep earlier rows. The last
 valid row for each identifiable criterion determines its current result. For

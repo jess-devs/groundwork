@@ -72,6 +72,16 @@ Use these Markdown conventions for the checker.
   project indexes can be descriptive. Check anchors and unusual paths by hand.
   User-supplied material under `references/` or `referencias/` is skipped.
 
+### Upgrading decision indexes
+
+Earlier versions inferred decision numbering from story IDs. If a duplicate
+appears after an upgrade or merge, compare the decisions and their references.
+For independent feature sequences, [declare local numbering](templates.md#decision-numbering)
+in each affected file and index each occurrence by ID and path. Keep the
+existing IDs. For an accidental collision, give the new decision an unused
+global ID and update its references and index entry. Preserve the history
+of superseded decisions. Run the checker again on the combined tree.
+
 ## Before opening any phase
 
 - [ ] The change is big enough that documenting it is worth less than the
@@ -153,6 +163,9 @@ Use these Markdown conventions for the checker.
 
 ## 03-arquitectura.md and decisiones.md
 
+- [ ] [checker] Every repeated decision ID belongs to distinct features with
+      local numbering. Each has its own index entry with the matching path.
+- [ ] Links to repeated IDs from other features point to the intended decision.
 - [ ] Each decision lists alternatives that were genuinely considered. A single
       alternative named only to be dismissed is not a comparison.
 - [ ] Each decision states its consequences, including costs. A decision with
@@ -165,7 +178,8 @@ Use these Markdown conventions for the checker.
 ## 04-calidad.md
 
 - [ ] Every quality attribute traces to a non-functional requirement.
-- [ ] Each verification row identifies every criterion its evidence covers.
+- [ ] Each row identifies the criteria its evidence covers. For shared work,
+      the evidence names the observer, revision and action behind the result.
 - [ ] Failures are recorded, not removed.
 
 ## Before implementation
@@ -193,7 +207,7 @@ Use these Markdown conventions for the checker.
       results in `04-calidad.md`, decisions in `decisiones.md`, order in
       `plan.md`. Environment troubleshooting belongs in none of them.
 
-## After another skill produced the work
+## After another skill or agent produced the work
 
 - [ ] Every acceptance criterion its work covers has been verified and logged.
 - [ ] Decisions it took are in `decisiones.md`, including ones it took on its
@@ -207,8 +221,11 @@ Use these Markdown conventions for the checker.
       never a partial result. Evidence from a stand-in (mock, self-check,
       offscreen render) is `blocked`; what the user reports is recorded as
       theirs.
-- [ ] Every `pass` whose code changed since it was observed is back to
-      `blocked` until observed again.
+- [ ] Compare the integrated changes with the revision tested. Check for
+      missing commits, changes to verified code and late reports of interference.
+      For each affected criterion, append a `blocked` row naming what changed
+      and reopen its story. Repeat only the affected checks. Keep independent
+      observations that still apply.
 - [ ] Every `pass` cites something observed, not something inferred. If the
       evidence is a design guarantee, a library's behaviour, or a code review,
       the result is `blocked`.
