@@ -65,7 +65,8 @@ def canonical(path, check_pair=True):
         and path.with_name(other).is_file()
     ):
         raise ValueError(
-            "ambiguous document in %s: both %s and %s" % (path.parent, name, other)
+            "%s: found both %s and %s. Reconcile their contents and keep one file."
+            % (path.parent, name, other)
         )
     return name
 
@@ -85,14 +86,22 @@ def project(docs):
             if name in NAMES:
                 artifacts[p.with_name(name)] = p
     if not md:
-        raise ValueError("%s holds no Markdown files" % docs)
+        raise ValueError(
+            "%s: no Markdown files. Pass the project documentation folder." % docs
+        )
     if not artifacts:
-        raise ValueError("%s holds no recognized Groundwork documents" % docs)
+        raise ValueError(
+            "%s: no recognized Groundwork documents. "
+            "Add a document such as 00-context.md or 00-contexto.md."
+            % docs
+        )
     folders = {p.parent for p in artifacts}
     for p in md:
         if p.parent.parent == docs / "features" and p.parent not in folders:
             raise ValueError(
-                "%s: no recognized stories (expected historias.md or stories.md)" % p
+                "%s: no recognized feature documents. "
+                "Use a Groundwork name such as historias.md or stories.md."
+                % p.parent
             )
     return md, artifacts
 
@@ -228,7 +237,7 @@ def check(docs):
         hist = artifacts.get(d / "historias.md")
         covered = set()
         if hist and not blocks[hist]:
-            out.append("%s: no recognized HU headings" % hist)
+            out.append("%s: add a story heading with an HU ID, such as '## HU-01'." % hist)
         for hu, body, declared in blocks.get(hist, []):
             covered.update(coverage(without_notes(body), reqs))
             if not declared:
@@ -375,19 +384,23 @@ def status(docs):
             for ca in declared:
                 owners.setdefault(ca, []).append(hist.parent.name)
         if not labels:
-            issues.append("%s: no recognized HU headings" % hist)
+            issues.append(
+                "%s: add a story heading with an HU ID, such as '## HU-01'." % hist
+            )
         else:
             out.append("%s: %s" % (hist.parent.name, ", ".join(labels)))
             total += len(labels)
 
     if not total and not issues:
-        out.append("no stories yet")
+        out.append("No stories yet. Add stories.md or historias.md in a feature folder.")
     if total:
-        out.append("%d stories" % total)
+        out.append("Stories: %d" % total)
 
     ambiguous = {ca for ca, scopes in owners.items() if len(scopes) > 1}
     if ambiguous:
-        issues.append("%d ambiguous criterion ID(s) excluded:" % len(ambiguous))
+        issues.append(
+            "Excluded criterion IDs with multiple declarations: %d" % len(ambiguous)
+        )
         for ca in sorted(ambiguous):
             issues.append("  %s declared in %s" % (ca, ", ".join(owners[ca])))
 
@@ -399,7 +412,8 @@ def status(docs):
         location = "%s:%d" % (quality.name, number)
         if column not in RESULT_COLUMNS:
             issues.append(
-                "%s: ambiguous verification column, expected Result or Resultado"
+                "%s: unrecognized result column. "
+                "Use a result heading such as Result or Resultado in the third column."
                 % location
             )
             continue
@@ -409,17 +423,28 @@ def status(docs):
             or not all(cells[:5])
             or any(cell in ("-", "–", "—") for cell in cells[3:5])
         ):
-            issues.append("%s: unreadable verification row" % location)
+            issues.append(
+                "%s: invalid verification row. Check the story IDs, criterion IDs or ascending ranges, "
+                "result, date, and evidence." % location
+            )
             continue
         stories = re.findall(r"\bHU-\d+\b", cells[0])
         for ca in ids:
+            hu = "HU-" + ca[3:].split(".")[0]
             if ca in ambiguous:
-                issues.append("  %s: ambiguous %s" % (location, ca))
-            elif ca not in owners:
-                issues.append("%s: %s has no declaration" % (location, ca))
-            elif "HU-" + ca[3:].split(".")[0] not in stories:
                 issues.append(
-                    "%s: %s does not match %s" % (location, ca, ", ".join(stories))
+                    "  %s: %s has multiple declarations. Check which feature this row verifies."
+                    % (location, ca)
+                )
+            elif ca not in owners:
+                issues.append(
+                    "%s: %s has no declaration. Use a criterion ID declared in a story."
+                    % (location, ca)
+                )
+            elif hu not in stories:
+                issues.append(
+                    "%s: %s belongs to %s. Use its story ID in the first cell."
+                    % (location, ca, hu)
                 )
             elif cells[2] not in RESULTS:
                 invalid[ca] = location
@@ -427,14 +452,17 @@ def status(docs):
                 invalid.pop(ca, None)
                 latest[ca] = cells[2], cells[3], location
     for ca, location in invalid.items():
-        issues.append("%s: invalid result for %s" % (location, ca))
+        issues.append(
+            "%s: invalid result for %s. Use pass, fail, blocked, pasa, falla, or bloqueado."
+            % (location, ca)
+        )
     if latest:
         tally = Counter(result for result, _, _ in latest.values())
         out.append(
             (
-                "criteria by last valid result (may be historical, see errors below): "
+                "Criteria by last valid result (review errors before using these totals): "
                 if issues
-                else "criteria by current result: "
+                else "Criteria by current result: "
             )
             + ", ".join("%s %d" % kv for kv in tally.most_common())
             + " (%d total)" % len(latest)
@@ -446,7 +474,7 @@ def status(docs):
     unlogged = sorted(owners.keys() - ambiguous - latest.keys())
     if unlogged:
         out.append(
-            "%d criteria without a result: %s" % (len(unlogged), ", ".join(unlogged))
+            "Criteria without a result (%d): %s" % (len(unlogged), ", ".join(unlogged))
         )
     return out, issues
 
@@ -538,8 +566,8 @@ def selftest():
         lines, issues = status(base / "docs")
         assert not issues, issues
         assert lines[0] == "reserva: HU-01 verified, HU-02 en progreso", lines
-        assert lines[1] == "2 stories", lines
-        assert lines[2] == "criteria by current result: pass 2, blocked 1 (3 total)", (
+        assert lines[1] == "Stories: 2", lines
+        assert lines[2] == "Criteria by current result: pass 2, blocked 1 (3 total)", (
             lines
         )
         assert lines[3].startswith("  HU-02 CA-02.1: blocked (2026-01-02)"), lines
@@ -567,16 +595,16 @@ def selftest():
         expect(1, "no recognized Groundwork", "--status", docs)
         tree(docs, {"00-context.md": "> draft\n"})
         tree(docs, {"notes/historias.md": "> draft\n", "notes/stories.md": "> draft\n"})
-        expect(0, "0 structural", docs)
+        expect(0, "Structural errors in %s: 0" % docs, docs)
         expect(0, "N = 15", "--count", docs / "notes/stories.md")
-        expect(0, "no stories yet", "--status", docs)
+        expect(0, "No stories yet", "--status", docs)
         tree(docs, {"features/a/notes.md": "> draft\n"})
-        expect(1, "no recognized stories", "--status", docs)
+        expect(1, "no recognized feature documents", "--status", docs)
         tree(docs, {"features/a/plan.md": "> draft\n"})
-        expect(0, "no stories yet", "--status", docs)
+        expect(0, "No stories yet", "--status", docs)
         hist = "features/search/stories.md"
         tree(docs, {hist: "> draft\n## No ID\n"})
-        expect(1, "no recognized HU", "--status", docs)
+        expect(1, "add a story heading with an HU ID", "--status", docs)
         tree(docs, {"features/search/historias.md": "> draft\n"})
         for args in [(docs,), ("--status", docs), ("--count", docs / hist)]:
             expect(1, "both historias.md and stories.md", *args)
@@ -597,7 +625,7 @@ def selftest():
         )
         assert check(docs) == ["guide: RF-01.1 is covered by no story"]
         tree(docs, {hist: story % "./"})
-        expect(0, "0 structural", docs)
+        expect(0, "Structural errors in %s: 0" % docs, docs)
 
     with tempfile.TemporaryDirectory() as tmp:
         docs = Path(tmp) / "docs"
@@ -622,12 +650,12 @@ def selftest():
                 "#### Details\n- CA-01.2: see below\n" % heading
             )
             tree(docs, {hist: intro + notes + "### Criteria\n" + declarations})
-            expect(0, "0 structural", docs)
+            expect(0, "Structural errors in %s: 0" % docs, docs)
             output = report(fail, 0, "HU-01 ?")
             assert "As a reader" not in output and "04-quality.md:2" in output
         tree(docs, {hist: story + "3. CA-01.1: duplicate\n"})
         expect(1, "CA-01.1 is defined in more than one place", docs)
-        report(fail, 1, "04-quality.md:2: ambiguous CA-01.1")
+        report(fail, 1, "04-quality.md:2: CA-01.1 has multiple declarations")
         tree(docs, {hist: story})
         for fence in ("~~~", "```"):
             report(fence + "\n" + passed + fence * 2 + "\n" + fail, 0, "04-quality.md:5")
@@ -638,14 +666,14 @@ def selftest():
             "| | | pass | d2 | seen |",
         ):
             output = report(
-                fail + row, 1, "04-quality.md:3: unreadable verification row"
+                fail + row, 1, "04-quality.md:3: invalid verification row"
             )
             assert "fail 1" in output and "pass 1" not in output, output
         for placeholder in ("-", "–", "—"):
             for date, evidence in ((placeholder, "seen"), ("d2", placeholder)):
                 row = "| HU-01 | CA-01.1 | pass | %s | %s |\n" % (date, evidence)
                 output = report(
-                    fail + row, 1, "04-quality.md:3: unreadable verification row"
+                    fail + row, 1, "04-quality.md:3: invalid verification row"
                 )
                 assert "fail 1" in output and "pass 1" not in output, output
         report(
@@ -658,12 +686,12 @@ def selftest():
             + fail
             + "| | | blocked | d | reason |\n",
             1,
-            "04-quality.md:5: unreadable verification row",
+            "04-quality.md:5: invalid verification row",
         )
         for result in ("done", "arbitrary"):
             bad = "| HU-01 | CA-01.1 | %s | d2 | orange notebook |\n" % result
             output = report(fail + bad, 1, "04-quality.md:3: invalid result")
-            assert "may be historical" in report(passed + bad, 1, "invalid result")
+            assert "Criteria by last valid result" in report(passed + bad, 1, "invalid result")
             assert "fail 1" in output and result not in output, output
             report(fail + bad + passed, 0, "pass 1 (1 total)")
         report(
@@ -677,7 +705,8 @@ def selftest():
         report(
             header.replace("Resultado", "Other") + fail,
             1,
-            "ambiguous verification column",
+            "unrecognized result column. "
+            "Use a result heading such as Result or Resultado in the third column.",
         )
         for result in ("pasa", "falla", "bloqueado"):
             report(fail.replace("fail", result), 0, result + " 1 (1 total)")
@@ -703,7 +732,7 @@ def selftest():
                 quality: log,
             },
         )
-        expect(0, "0 structural", docs)
+        expect(0, "Structural errors in %s: 0" % docs, docs)
         expect(0, "HU-01 en cours", "--status", docs)
         expect(0, "HU-02 CA-02.1: blocked", "--status", docs)
         log += "| HU-01 | CA-01.1: see CA-01.2 | pass | d2 | ok |\n"
@@ -714,17 +743,17 @@ def selftest():
         expect(0, "fail 2, blocked 1 (3 total)", "--status", docs)
         expect(0, "HU-01 CA-01.1: fail (d3)", "--status", docs)
         tree(docs, {second: save + "## HU-01\n1. CA-01.1: duplicate\n"})
-        expect(1, "1 ambiguous criterion ID", "--status", docs)
+        expect(1, "Excluded criterion IDs with multiple declarations: 1", "--status", docs)
         expect(1, "CA-01.1 declared in save, search", "--status", docs)
         expect(1, "(2 total)", "--status", docs)
         tree(docs, {second: save, quality: "| HU-01 | CA-02.1 | pass | d | ok |\n"})
-        expect(1, "CA-02.1 does not match HU-01", "--status", docs)
+        expect(1, "CA-02.1 belongs to HU-02. Use its story ID in the first cell.", "--status", docs)
         annotated = (
             "| HU-01 | CA-01.1 (x), CA-01.2 (y): see CA-02.1 | pass | d | ok |\n"
         )
         tree(docs, {quality: annotated})
         expect(0, "pass 2 (2 total)", "--status", docs)
-        expect(0, "without a result: CA-02.1", "--status", docs)
+        expect(0, "Criteria without a result (1): CA-02.1", "--status", docs)
         reopened = (
             "| HU-01 | CA-01.1, CA-01.2 | pass | d1 | ok |\n"
             "| `HU-01` | `CA-01.1`, `CA-01.2` | blocked | d2 | changed |\n"
@@ -736,9 +765,9 @@ def selftest():
         tree(docs, {quality: reopened})
         expect(0, "blocked 2 (2 total)", "--status", docs)
         tree(docs, {quality: "| HU-01 | CA-01.2 | pasa | d | ok |\n"})
-        expect(0, "2 criteria without a result: CA-01.1, CA-02.1", "--status", docs)
+        expect(0, "Criteria without a result (2): CA-01.1, CA-02.1", "--status", docs)
         tree(docs, {quality: "| HU-01 | CA-01.2 | pasa |\n"})
-        expect(1, "unreadable verification row", "--status", docs)
+        expect(1, "invalid verification row", "--status", docs)
         tree(docs, {"04-calidad.md": "> draft\n"})
         expect(1, "both 04-calidad.md and 04-quality.md", "--status", docs)
 
@@ -823,7 +852,7 @@ def run(argv):
     problems = check(docs)
     for line in problems:
         print(line)
-    print("%d structural problem(s) in %s" % (len(problems), docs))
+    print("Structural errors in %s: %d" % (docs, len(problems)))
     return 1 if problems else 0
 
 

@@ -18,13 +18,14 @@ before the next change.**
 
 ## Working language
 
-Use the user's language for messages and, unless agreed otherwise, documents.
-Keep the checker keys in the templates. Recheck after a summary.
+Use the user's language for messages and documents unless you agree on a
+different document language. Keep the checker keys shown in the templates.
+Recheck the working language after a summary.
 
-Resolve each Spanish path below or its English equivalent in
-`references/templates.md`. Keep existing names and conventions. For new trees
-use English names for English documents, Spanish otherwise, unless directed.
-Keep `features/`, IDs and mode names fixed.
+Look up each Spanish path or its English equivalent in `references/templates.md`.
+Follow existing names and conventions. For new projects, use English names for
+English documents and Spanish names otherwise unless specified. Keep `features/`,
+IDs and mode names fixed.
 
 ## Execution contract
 
@@ -207,11 +208,11 @@ Never guess the mode from the wording of the request alone.
 Before asking the user anything about the feature:
 
 1. Read existing `docs/`, starting with context, architecture and feature
-   decisions. Respect settled choices. Report any divergence from the code
+   decisions. Follow settled decisions. Report any conflict with the code
    before editing a decision.
-2. Read the code and summarize purpose, layers and conventions in three sentences.
-3. In `new-feature`, ask only about gaps or contradictions that change the
-   work. Proceed to Phase 3 without reconfirming the summary.
+2. Read the code and summarize its purpose, layers and conventions in three sentences.
+3. In `new-feature`, ask only about gaps or conflicts that affect the feature.
+   Proceed to Phase 3 without reconfirming the summary.
    In `adopt`, ask for corrections and offer to reconstruct documents 00–04.
    Mark every inference and wait for the user's review before feature work.
 

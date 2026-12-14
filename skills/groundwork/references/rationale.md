@@ -20,10 +20,9 @@ refinement; it goes back to `02-requisitos.md` for approval.
 
 ## Working language
 
-Projects already use both English and Spanish file names. Renaming a file
-breaks existing pointers, and guessing one language for a whole repository
-misses documents in mixed trees. Stable paths and an accurate index let a
-reader find each document regardless of the language of the current session.
+Projects can mix English and Spanish file names. Renaming a file breaks links
+to it. Keeping existing paths and indexing each document lets readers find it
+in any working language.
 
 ## Scale
 
@@ -65,12 +64,10 @@ traceability.
 
 An artifact that has not been checked is a draft.
 
-Half of the checklist is structural and does not need judgement, so the checker
-does it. The checker reads identifiers, paths, story fields and log rows. It cannot
-tell whether a criterion is observable, whether a requirement was invented, or
-whether a decision lists an alternative nobody considered. What it can tell is
-whether what you wrote points at something real, which is the half that was
-never worth taking on trust.
+The checker handles the structural half of the checklist. It reads identifiers,
+paths, story fields and verification rows to check that references resolve.
+Review the content to confirm that criteria are observable, requirements reflect
+what was agreed and decisions record alternatives that were considered.
 
 Checking silently is indistinguishable from not checking, hence the line. `N`
 is not a number you choose: anyone can count it against the checklist. A count

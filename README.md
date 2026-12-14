@@ -55,9 +55,8 @@ agent CLIs.
 
 ## How it works
 
-Groundwork keeps these files in step with the code. This example uses Spanish
-names. The [templates](skills/groundwork/references/templates.md#names-and-language)
-list their English equivalents.
+Groundwork creates and updates these files as the project changes. The tree
+uses Spanish names. See the [English and Spanish file names](skills/groundwork/references/templates.md#names-and-language).
 
 ```
 docs/
@@ -95,25 +94,21 @@ It fails on references to requirements, stories, criteria or decisions that
 don't exist, identifiers defined twice, requirements no story covers, stories
 with no criterion, and pointers to missing files. Two more modes:
 
-- `--status docs/` lists story statuses and counts the last valid result
-  per criterion in file order. A grouped row can reopen several criteria.
-  A later individual row updates only its own criterion. The report lists
-  failures, blockers and criteria without a result separately. It points to
-  file and line numbers and leaves evidence in the log. If several features
-  declare the same criterion ID, the report names them and excludes the ID
-  from the totals.
+- `--status docs/` shows story statuses and counts the last valid result per
+  criterion in log order. It identifies criteria without a result, points to the
+  source rows for failures and blockers, and excludes duplicate criterion IDs
+  from the totals. Evidence stays in the log.
 - `--count <file>` gives the number of checklist items that apply to a file.
 
-All modes accept Spanish and English names in the same tree. Both names for
-one artifact in its designated folder are a conflict. A recognized project with
-no stories yet gets an explicit message from `--status` and exits with 0.
-Structural problems in a check or ambiguous or unreadable records in a status
-report return 1. Treat totals in a report with errors as historical until
-you check the flagged rows. A missing directory or file access error returns 2.
+All modes accept Spanish and English names in the same tree. Keep one name per
+document in its designated folder. `--status` reports when a recognized project
+has no stories and exits with code 0. Structural errors and invalid or ambiguous
+status records return code 1. If the status report lists errors, review the
+flagged rows before relying on the totals. A missing directory or a file read
+error returns code 2.
 
-The [validation guide](skills/groundwork/references/validation.md) describes
-the Markdown conventions the checker reads. A person still has to judge
-whether a criterion is observable and the evidence supports it.
+Review each criterion for observable behavior and check that the evidence
+supports the result. See the [Markdown conventions in the validation guide](skills/groundwork/references/validation.md).
 
 ## When to use it
 
@@ -124,23 +119,22 @@ on itself; its changelog does that job.
 
 ## How it was measured
 
-Each mistake above was replayed with 0.7.0 and 0.8.0 on the same model.
-Version 0.7.0 made 9 of the 11 again. In the
-other two, both versions did it right. Three of them were replayed five more
-times per version on DeepSeek V4 Flash, which is what the chart shows.
+Versions 0.7.0 and 0.8.0 ran the same 11 cases on the same model. Version
+0.7.0 repeated 9 mistakes. Both versions handled the other two cases correctly.
+The chart shows five more runs per version for each of three cases on
+DeepSeek V4 Flash.
 
-In ten runs per version, 0.8.0 mentioned
-blocked work more often, because it now reopens criteria. A rule written to
-curb that made it worse and was removed. The [changelog](CHANGELOG.md) has
-every run.
+In ten runs per version, 0.8.0 reported blocked work more often because it
+reopened criteria. A rule to curb those reports increased them and was removed.
+See the [run results in the changelog](CHANGELOG.md).
 
 ## Working language
 
-Documents use your language unless you specify another. Existing conventions
-stay in place. New projects use English file names for English documents and
-Spanish names for Spanish documents. Other languages default to Spanish names
-unless you specify a convention. Identifiers and the mode names
-(`new-project`, `adopt`, `new-feature`) stay fixed.
+Groundwork writes documents in your language unless you specify another. It
+uses the repository's naming convention. New projects use English file names
+for English documents and Spanish names for other languages unless you specify
+a convention. Identifiers and mode names (`new-project`, `adopt`, `new-feature`)
+stay fixed.
 
 ## Limitations
 
