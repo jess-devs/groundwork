@@ -84,31 +84,48 @@ Three rules govern the code once the documents exist:
 
 A change smaller than its documentation skips the process.
 
+If `docs/` contains unrelated or generated files, Groundwork leaves them
+alone and asks you to agree on a separate directory at the repository root.
+Use that path in place of `docs/` throughout, including checker commands.
+
+With partial documentation, Groundwork keeps prior approvals and recovers
+only what the task needs. If you authorized implementation and local checks
+for the same approved work, it proceeds from one to the other without asking
+again. You still decide whether to approve documents or change scope.
+
 ### The checker
 
 ```sh
-python <skill directory>/scripts/check_docs.py docs/
+python "<skill directory>/scripts/check_docs.py" docs/
 ```
 
-It reports undefined references, conflicting IDs, requirements no story covers,
-stories with no criterion and pointers to missing files. Decision IDs are
-global by default. If features number their decisions independently, see
-[how to declare local numbering](skills/groundwork/references/templates.md#decision-numbering).
+Run this from the project root. Replace `<skill directory>` with the folder
+containing the loaded `SKILL.md`. If the script is missing, Groundwork reports
+the expected path.
+
+The checker reports undefined references, conflicting IDs, requirements
+no story covers, stories with no criterion and pointers to missing files.
+Decision IDs are global by default. If features number their decisions
+independently, see [how to declare local numbering](skills/groundwork/references/templates.md#decision-numbering).
 
 The checker also supports two reporting modes.
 
 - `--status docs/` shows story statuses and counts the last valid result per
   criterion in log order. It identifies criteria without a result, points to the
   source rows for failures and blockers, and excludes duplicate criterion IDs
-  from the totals. Evidence stays in the log.
+  from the totals. It flags stories marked `verified` or `verificada` if any
+  criterion failed, is blocked or lacks a valid result. Evidence stays in the log.
 - `--count <file>` gives the number of checklist items that apply to a file.
+  Groundwork reports counts only after obtaining that number and reviewing
+  every item. Otherwise it names the pending checks. Acceptance criterion
+  results stay separate.
 
 All modes accept Spanish and English names in the same tree. Keep one name per
 document in its designated folder. `--status` reports when a recognized project
-has no stories and exits with code 0. Structural errors and invalid or ambiguous
-status records return code 1. If the status report lists errors, review the
-flagged rows before relying on the totals. A missing directory or a file read
-error returns code 2.
+has no stories and exits with code 0. Structural errors, invalid or ambiguous
+status records and contradictory closures return code 1. If the status report
+lists errors, review the flagged rows before relying on the totals. A missing
+directory or a file read error returns code 2.
 
 Review each criterion for observable behavior and check that the evidence
 supports the result. See the [Markdown conventions in the validation guide](skills/groundwork/references/validation.md).
@@ -143,7 +160,8 @@ stay fixed.
 
 - **The skill can't load on repository state.** An agent picks skills from the
   words of a request, so "the app won't start" never loads it. The three rules
-  are also written into `AGENTS.md`, which tools read anyway.
+  also go in the instructions file your tools read (`AGENTS.md`, `CLAUDE.md`
+  or an equivalent).
 - **Handing work to another skill doesn't carry the criteria.** Two rewordings
   didn't change that.
 - **After a long session the skill can drop out of context entirely.** Keeping

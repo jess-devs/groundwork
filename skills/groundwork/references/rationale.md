@@ -69,11 +69,10 @@ paths, story fields and verification rows to check that references resolve.
 Review the content to confirm that criteria are observable, requirements reflect
 what was agreed and decisions record alternatives that were considered.
 
-Checking silently is indistinguishable from not checking, hence the line. `N`
-is not a number you choose: anyone can count it against the checklist. A count
-with nothing named next to it is the half of the line that cannot be checked,
-and it is the half someone who never ran the checklist would still be able to
-write. `0 fixed` and `0 open` are informative.
+The `--count` total tells readers how many items apply. Only a review of
+each item supports a numeric report. Naming the fixes and open items makes
+the counts verifiable. A blocked criterion describes product verification
+and belongs in the log, separate from the checklist.
 
 A structural change noted in a verification log is a decision filed where no
 one will find it.
@@ -90,26 +89,18 @@ required. A plan that now
 describes a sequence nobody followed is not fixed by recording the reason
 elsewhere, and an index missing entries is worse than no index.
 
-## AGENTS.md
+## Repository instructions
 
-An existing `AGENTS.md` is the team's: it was there first, and it is usually the
-only place the build commands and house conventions are written down. The
-template is the shape of a file you are creating, not a shape to impose on one
-you found.
-
-An agent decides which skills to load from the text of the request, before
-anything has looked at the disk, so this skill is not in context for a request
-that carries no signal of what the repository holds ("the app won't start,
-check the `.env`"). `AGENTS.md` is read anyway, by tools that open it on their
-own. Writing the three rules into it is what puts them in front of an agent
-that never loaded this skill.
+The file tools already read (`AGENTS.md`, `CLAUDE.md` or its equivalent)
+often holds build commands and house conventions. Keeping the three rules
+there preserves that context and reaches agents that never load Groundwork.
+A second file risks leaving those agents with conflicting instructions.
 
 ## Execution contract
 
 A session long enough to build something is long enough to be compacted. Reading
-the story and `AGENTS.md` from disk costs one file read, and it is the
-difference between a contract that still holds late in a long session and one
-that quietly stopped applying while the documents went on looking healthy.
+the story and repository instructions from disk restores the contract even
+when it has dropped out of the conversation.
 
 Rule 1: a change nobody wrote down is a change nobody agreed to.
 
