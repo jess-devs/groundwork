@@ -1,26 +1,30 @@
 """Regression tests loaded by check_docs.py --selftest."""
 
 import sys
+import tempfile
 from collections import Counter
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 
 
-def selftest(check, count, coverage, criteria, main, status, NAMES):
-    import tempfile
+def tree(base, files):
+    for name, body in files.items():
+        f = base / name
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(body, encoding="utf-8")
 
-    def tree(base, files):
-        for name, body in files.items():
-            f = base / name
-            f.parent.mkdir(parents=True, exist_ok=True)
-            f.write_text(body, encoding="utf-8")
 
+def test_coverage_labels(coverage):
     assert coverage("\nCouvre : RF-01, RNF-02\n") == {"RF-01", "RNF-02"}
     assert not coverage("\nNotes: RF-01\nSee RNF-02.\n")
     assert not coverage("\nText.\nCouvre : RF-01\n")
     for label in ("Excludes", "Excluye", "Depends"):
         assert not coverage("%s: RF-01" % label)
 
-    clean = {
+
+def clean_project():
+    return {
         "docs/00-contexto.md": "> Estado: aprobado\n\n# Contexto\n\nDatos en `s3://bucket/`, `//`\n",
         "docs/features/pago/historias.md": "> Estado: aprobado\n\n## HU-01: pagar\n\n1. CA-01.1 se ve\n",
         "docs/referencias/reto.md": "# Reto\n\nVer `anexo.md`, RF-77\n",
@@ -29,6 +33,9 @@ def selftest(check, count, coverage, criteria, main, status, NAMES):
         "docs/features/reserva/historias.md": "> Estado: aprobado\n\n## HU-01: pedir\n\nCubre: RF-01\n\n1. CA-01.1 se ve\n",
         "docs/features/reserva/decisiones.md": "> Estado: aprobado\n\n## AD-01: sqlite\n",
     }
+
+
+def test_decision_index_headings(check, clean):
     with tempfile.TemporaryDirectory() as tmp:
         base = Path(tmp)
         tree(base, clean)
@@ -46,6 +53,8 @@ def selftest(check, count, coverage, criteria, main, status, NAMES):
         tree(base, {arch: "> draft\n## Décisions\nAD-01\n## Notes\n### Decisions\n"})
         assert not check(base / "docs")
 
+
+def test_decision_numbering(check, clean):
     with tempfile.TemporaryDirectory() as tmp:
         docs = Path(tmp) / "docs"
         a = "features/pago/decisiones.md"
@@ -151,6 +160,8 @@ def selftest(check, count, coverage, criteria, main, status, NAMES):
                 len(found) == 1 and ad in found[0] and a in found[0] and b in found[0]
             ), found
 
+
+def test_structural_errors(check, clean):
     broken = dict(clean)
     broken["docs/features/reserva/requisitos.md"] += "\n### RF-02: cancelar\n"
     broken["docs/features/reserva/historias.md"] += "\n## HU-02: cancelar\n"
@@ -187,6 +198,8 @@ def selftest(check, count, coverage, criteria, main, status, NAMES):
         finally:
             os.chdir(cwd)
 
+
+def test_checklist_and_status_summary(count, status):
     with tempfile.TemporaryDirectory() as tmp:
         base = Path(tmp)
         tree(
@@ -215,15 +228,17 @@ def selftest(check, count, coverage, criteria, main, status, NAMES):
         )
         assert lines[3].startswith("  HU-02 CA-02.1: blocked (2026-01-02)"), lines
         assert len(lines) == 4, lines
-        counts = Counter({"01": 3, "02": 3})
-        ids = ["CA-02.1", "CA-02.2", "CA-02.3", "CA-01.١", "CA-01.6", "CA-01.8"]
-        assert criteria("CA-02.1 a CA-02.3", counts, ids) == ids[:3]
-        assert criteria("CA-01.١ to CA-01.١", counts, ids) == ["CA-01.١"]
-        assert criteria("CA-01.6 y CA-01.8", counts, ids) == ids[-2:]
 
-    from contextlib import redirect_stdout
-    from io import StringIO
 
+def test_criterion_ranges(criteria):
+    counts = Counter({"01": 3, "02": 3})
+    ids = ["CA-02.1", "CA-02.2", "CA-02.3", "CA-01.١", "CA-01.6", "CA-01.8"]
+    assert criteria("CA-02.1 a CA-02.3", counts, ids) == ids[:3]
+    assert criteria("CA-01.١ to CA-01.١", counts, ids) == ["CA-01.١"]
+    assert criteria("CA-01.6 y CA-01.8", counts, ids) == ids[-2:]
+
+
+def cli_expectations(main):
     def expect(code, message, *args):
         output = StringIO()
         with redirect_stdout(output):
@@ -234,6 +249,10 @@ def selftest(check, count, coverage, criteria, main, status, NAMES):
         )
         return output.getvalue()
 
+    return expect
+
+
+def test_document_discovery(expect):
     with tempfile.TemporaryDirectory() as tmp:
         docs = Path(tmp) / "docs"
         expect(2, "not a directory", "--status", docs)
@@ -255,6 +274,8 @@ def selftest(check, count, coverage, criteria, main, status, NAMES):
         for args in [(docs,), ("--status", docs), ("--count", docs / hist)]:
             expect(1, "both historias.md and stories.md", *args)
 
+
+def test_verified_stories(expect):
     for filename, quality, field, closed, good, bad, blocked in (
         ("stories.md", "04-quality.md", "Status", "Verified", "pass", "fail", "blocked"),
         ("historias.md", "04-calidad.md", "Estado", "VERIFICADA", "pasa", "falla", "bloqueado"),
@@ -322,6 +343,8 @@ def selftest(check, count, coverage, criteria, main, status, NAMES):
             output = expect(1, "CA-01.2 declared in save, search", "--status", docs)
             assert "is marked verified" not in output, output
 
+
+def test_feature_coverage_links(check, expect):
     with tempfile.TemporaryDirectory() as tmp:
         docs = Path(tmp) / "docs"
         hist = "features/guide/stories.md"
@@ -340,6 +363,8 @@ def selftest(check, count, coverage, criteria, main, status, NAMES):
         tree(docs, {hist: story % "./"})
         expect(0, "Structural errors in %s: 0" % docs, docs)
 
+
+def test_verification_log(expect, criteria):
     with tempfile.TemporaryDirectory() as tmp:
         docs = Path(tmp) / "docs"
         hist = "features/search/stories.md"
@@ -357,231 +382,247 @@ def selftest(check, count, coverage, criteria, main, status, NAMES):
             assert marker not in output, output
             return output
 
-        for heading in ("Notas", "Notes"):
-            notes = (
-                "### %s\n- [x] CA-01.1: see below\n"
-                "#### Details\n- CA-01.2: see below\n" % heading
-            )
-            tree(docs, {hist: intro + notes + "### Criteria\n" + declarations})
-            expect(0, "Structural errors in %s: 0" % docs, docs)
-            output = report(fail, 0, "HU-01 ?")
-            assert "As a reader" not in output and "04-quality.md:2" in output
-        tree(docs, {hist: story + "3. CA-01.1: duplicate\n"})
-        expect(1, "CA-01.1 is defined in more than one place", docs)
-        report(fail, 1, "04-quality.md:2: CA-01.1 has multiple declarations")
-        tree(docs, {hist: story + "### Done\n- [x] CA-01.1: completed\n"})
-        expect(1, "CA-01.1 is defined in more than one place", docs)
-        report(fail, 1, "04-quality.md:2: CA-01.1 has multiple declarations")
-        tree(docs, {hist: story})
-        for fence in ("~~~", "```"):
-            report(
-                fence + "\n" + passed + fence * 2 + "\n" + fail, 0, "04-quality.md:5"
-            )
-        for row in (
-            "| HU-01 | CA-01.1 | pass | d2 |   |",
-            "| HU-01 | CA-01.1 | pass |   | orange notebook |",
-            "| HU-01 | CA-01.1, CA-01.2 to CA-01.1 | pass | d2 | seen |",
-            "| | | pass | d2 | seen |",
-        ):
-            output = report(fail + row, 1, "04-quality.md:3: invalid verification row")
-            assert "fail 1" in output and "pass 1" not in output, output
-        for placeholder in ("-", "–", "—"):
-            for date, evidence in ((placeholder, "seen"), ("d2", placeholder)):
-                row = "| HU-01 | CA-01.1 | pass | %s | %s |\n" % (date, evidence)
-                output = report(
-                    fail + row, 1, "04-quality.md:3: invalid verification row"
+        def criterion_declarations():
+            for heading in ("Notas", "Notes"):
+                notes = (
+                    "### %s\n- [x] CA-01.1: see below\n"
+                    "#### Details\n- CA-01.2: see below\n" % heading
                 )
+                tree(docs, {hist: intro + notes + "### Criteria\n" + declarations})
+                expect(0, "Structural errors in %s: 0" % docs, docs)
+                output = report(fail, 0, "HU-01 ?")
+                assert "As a reader" not in output and "04-quality.md:2" in output
+            tree(docs, {hist: story + "3. CA-01.1: duplicate\n"})
+            expect(1, "CA-01.1 is defined in more than one place", docs)
+            report(fail, 1, "04-quality.md:2: CA-01.1 has multiple declarations")
+            tree(docs, {hist: story + "### Done\n- [x] CA-01.1: completed\n"})
+            expect(1, "CA-01.1 is defined in more than one place", docs)
+            report(fail, 1, "04-quality.md:2: CA-01.1 has multiple declarations")
+
+        def verification_rows():
+            tree(docs, {hist: story})
+            for fence in ("~~~", "```"):
+                report(
+                    fence + "\n" + passed + fence * 2 + "\n" + fail, 0, "04-quality.md:5"
+                )
+            for row in (
+                "| HU-01 | CA-01.1 | pass | d2 |   |",
+                "| HU-01 | CA-01.1 | pass |   | orange notebook |",
+                "| HU-01 | CA-01.1, CA-01.2 to CA-01.1 | pass | d2 | seen |",
+                "| | | pass | d2 | seen |",
+            ):
+                output = report(fail + row, 1, "04-quality.md:3: invalid verification row")
                 assert "fail 1" in output and "pass 1" not in output, output
-        report(
-            fail + "\n| Aspect | Target | Approach |\n|---|---|---|\n| | | improve |\n",
-            0,
-            "fail 1 (1 total)",
-        )
-        report(
-            "| Story | Criterion | Result | Date | Evidence |\n|---|---|---|---|---|\n"
-            + fail
-            + "| | | blocked | d | reason |\n",
-            1,
-            "04-quality.md:5: invalid verification row",
-        )
-        for result in ("done", "arbitrary"):
-            bad = "| HU-01 | CA-01.1 | %s | d2 | orange notebook |\n" % result
-            output = report(fail + bad, 1, "04-quality.md:3: invalid result")
-            assert "Criteria by last valid result" in report(
-                passed + bad, 1, "invalid result"
+            for placeholder in ("-", "–", "—"):
+                for date, evidence in ((placeholder, "seen"), ("d2", placeholder)):
+                    row = "| HU-01 | CA-01.1 | pass | %s | %s |\n" % (date, evidence)
+                    output = report(
+                        fail + row, 1, "04-quality.md:3: invalid verification row"
+                    )
+                    assert "fail 1" in output and "pass 1" not in output, output
+            report(
+                fail + "\n| Aspect | Target | Approach |\n|---|---|---|\n| | | improve |\n",
+                0,
+                "fail 1 (1 total)",
             )
-            assert "fail 1" in output and result not in output, output
-            report(fail + bad + passed, 0, "pass 1 (1 total)")
-        report(
-            "| HU-01 | CA-01.1 — See CA-01.2 | pass | d | seen |", 0, "pass 1 (1 total)"
-        )
-        tree(docs, {hist: story + "3. CA-01.3: z\n"})
-        for word in ("and", "y"):
-            cell = f"CA-01.1, CA-01.2, {word} CA-01.3"
-            report(passed.replace("CA-01.1", cell), 0, "pass 3 (3 total)")
-        for cell in (
-            "CA-01.1, boot store, disabled",
-            "CA-01.1, C",
-            "CA-01.1, 2 attempts",
-            "CA-01.1, cached",
-            "CA-01.1: CA-01.2",
-            "CA-01.1 — CA-01.2",
-            "CA-01.1: ca 3 veces",
-            "CA-01.1 — ca 3 veces",
-            "CA-01.1, and then fixed",
-            "CA-01.1, y luego",
-            "CA-01.1 (rechecked).",
-            "CA-01.1 a revisar",
-            "CA-01.1 to verify",
-            "CA-01.1: see CA-01.2.3",
-        ):
-            report(passed.replace("CA-01.1", cell), 0, "pass 1 (1 total)")
-        report(passed.replace("CA-01.1", "CA-01.1 to CA-01.2: CA-01.3"), 0, "pass 2")
-        for fragment in ("ca 3 veces", "CA 01.2"):
-            row = passed.replace("CA-01.1", f"CA-01.1, {fragment}")
-            output = report(fail + row, 1, "04-quality.md:3: invalid verification row")
-            assert "colon or em dash" in output and fragment not in output, output
-            assert "CA-01.1: fail (d1) 04-quality.md:2" in output, output
-        for cell in (
-            "CA-01.1.3",
-            "CA-01.12.3",
-            "CA-01.1 CA-01.2",
-            "CA-01.1 CA-01.2.3",
-            "CA-01.1 a CA-01.2 CA-01.3",
-            "CA-01.1; CA-01.2",
-            "CA-01.1 / CA-01.2",
-            "CA-01.1, CA",
-            "CA-01.1, ca-01.2",
-            "CA-01.1, CA 01.2",
-            "CA-01.1 andCA-01.2",
-            "CA-01.1 to CA",
-            "CA-01.1 to 3",
-            "CA-01.1-3",
-            "CA-01.1 to CA-01.2-3",
-            "CA-01.1, CA-01.",
-            "CA-01.1, and CA-01.",
-            "CA-01.1, y",
-            "CA-01.1, and",
-            "CA-01.1 and CA-",
-            "CA-01.1 y CA-01.x, CA-01.2",
-            "CA-01.1, , CA-01.2",
-            "CA-01.1,",
-            "CA-01.1 y",
-            "CA-01.1 to",
-            "CA-01.1 a CA-01.",
-            "CA-01.1-CA-01.2.3",
-            "CA-01.1 –",
-            "CA-01.1 to CA-01.2.3",
-            "CA-01.1 to CA-01.2 to CA-01.3",
-        ):
-            row = passed.replace("CA-01.1", cell)
-            output = report(fail + row, 1, "04-quality.md:3: invalid verification row")
-            assert "has no declaration" not in output, output
-            assert "fail 1 (1 total)" in output and "CA-01.1: fail (d1)" in output, output
-            report(passed + fail.replace("CA-01.1", cell), 1, "pass 1 (1 total)")
-        both = passed.replace("CA-01.1", "CA-01.1, CA-01.2")
-        bad = fail.replace("CA-01.1", "CA-01.1 a CA-01.2, CA-")
-        report(both + bad, 1, "pass 2 (2 total)")
-        # A later valid observation still applies. The bad row remains an error.
-        output = report(both + bad + fail, 1, "04-quality.md:3: invalid verification row")
-        assert "CA-01.1: fail (d1) 04-quality.md:4" in output and "pass 1" in output
-        for column in ("Estado", "Outcome", "Veredicto", "Resultado"):
-            header = (
-                "| HU | CA | %s | Fecha | Evidencia |\n|---|---|---|---|---|\n" % column
+            report(
+                "| Story | Criterion | Result | Date | Evidence |\n|---|---|---|---|---|\n"
+                + fail
+                + "| | | blocked | d | reason |\n",
+                1,
+                "04-quality.md:5: invalid verification row",
             )
-            report(header + fail, 0, "fail 1 (1 total)")
-        report(
-            header.replace("Resultado", "Other") + fail,
-            1,
-            "unrecognized result column. "
-            "Use a result heading such as Result or Resultado in the third column.",
-        )
-        for result in ("pasa", "falla", "bloqueado"):
-            report(fail.replace("fail", result), 0, result + " 1 (1 total)")
+            for result in ("done", "arbitrary"):
+                bad = "| HU-01 | CA-01.1 | %s | d2 | orange notebook |\n" % result
+                output = report(fail + bad, 1, "04-quality.md:3: invalid result")
+                assert "Criteria by last valid result" in report(
+                    passed + bad, 1, "invalid result"
+                )
+                assert "fail 1" in output and result not in output, output
+                report(fail + bad + passed, 0, "pass 1 (1 total)")
+            report(
+                "| HU-01 | CA-01.1 — See CA-01.2 | pass | d | seen |", 0, "pass 1 (1 total)"
+            )
 
-        sparse = (
-            intro + "- CA-01.1: one\n- CA-01.3: three\n- CA-01.4: four\n"
-            "## HU-010\n- CA-010.1: other story\n"
-            "## HU-02\n- CA-02.999999999: high\n- CA-02.1000000000: higher\n"
-        )
-        tree(docs, {hist: sparse})
-        for cell, problem in (
-            ("CA-01.1 to CA-01.10000", "CA-01.1 to CA-01.10000 exceeds"),
-            ("CA-01.1 to CA-01.4", "CA-01.1 to CA-01.4 exceeds"),
-            ("CA-01.1 to CA-01.3", "CA-01.2 has no declaration"),
-            ("CA-01.1, CA-01.01", "CA-01.01 has no declaration"),
-            ("CA-01.1, CA-010.1", "CA-010.1 belongs to HU-010"),
-            ("CA-01.02 to CA-01.3", "CA-01.02 to CA-01.3 has inconsistent padding."),
-            ("CA-01.02 to CA-01.1", "CA-01.02 to CA-01.1 descends."),
-            ("CA-01.٢ to CA-01.3", "requires digits 0-9"),
-            ("CA-01.2 to CA-010.1", "spans different stories"),
-            ("CA-01.2 to CA-01.3", "CA-01.2 has no declaration"),
-        ):
-            row = "| HU-01 | %s | pass | d2 | orange notebook |\n" % cell
-            output = report(fail + row, 1, "04-quality.md:3:")
-            assert problem in output and "fail 1 (1 total)" in output, output
-            assert "CA-01.1: fail (d1) 04-quality.md:2" in output, output
-        long_suffix = "9876543210123456" + "7" * 4984
-        long_id = "CA-01." + long_suffix
-        digit_limit = getattr(sys, "get_int_max_str_digits", lambda: 0)()
-        for cell, problem in (
-            ("%s to CA-01.3" % long_id, "descends"),
-            ("CA-01.1 to %s" % long_id, "exceeds the number of criteria declared"),
-        ):
-            row = "| HU-01 | %s | pass | d2 | orange notebook |\n" % cell
-            output = report(fail + row, 1, "04-quality.md:3: invalid verification row")
-            line = next(
-                line
-                for line in output.splitlines()
-                if line.startswith("04-quality.md:3:")
-            )
-            if digit_limit and digit_limit < len(long_suffix):
-                problem = "exceeds the integer conversion limit"
-            assert problem in line and len(line) < 200, line
-            assert "CA-01.9876543210123456... (5000 digits)" in line, line
-            assert long_suffix not in output, output
-            assert "CA-01.1: fail (d1) 04-quality.md:2" in output, output
-        long_story = sparse.replace(
-            "## HU-010\n", "- %s: long suffix\n## HU-010\n" % long_id
-        )
-        tree(docs, {hist: long_story})
-        report(
-            fail + "| HU-01 | %s to %s | pass | d2 | seen |\n" % (long_id, long_id),
-            0,
-            "fail 1, pass 1 (2 total)",
-        )
-        tree(docs, {hist: sparse})
-        mixed = "| HU-01 | CA-01.1, CA-01.2 | pass | d2 | orange notebook |\n"
-        report(
-            fail.replace("fail", "done") + mixed,
-            1,
-            "04-quality.md:2: invalid result for CA-01.1",
-        )
-        output = report(
-            fail + mixed.replace("pass", "done"), 1, "CA-01.2 has no declaration"
-        )
-        assert "invalid result" not in output, output
-        high = "CA-02.999999999 to CA-02.1000000000"
-        ids = ["CA-02.999999999", "CA-02.1000000000"]
-        assert criteria(high + ", " + high, Counter({"02": 2}), ids) == ids
-        report(
-            fail + "| HU-02 | %s | pass | d2 | seen |\n" % high,
-            0,
-            "pass 2, fail 1 (3 total)",
-        )
-        tree(docs, {hist: sparse + "## HU-01\n- CA-01.4: duplicate\n"})
-        output = report(
-            fail + mixed.replace("CA-01.2", "CA-01.4"),
-            1,
-            "04-quality.md:3: CA-01.4 has multiple declarations",
-        )
-        assert "fail 1 (1 total)" in output, output
-        report(
-            fail + "| HU-01 | CA-01.1 to CA-01.4 | pass | d2 | seen |\n",
-            1,
-            "CA-01.1 to CA-01.4 exceeds",
-        )
+        def criterion_lists():
+            tree(docs, {hist: story + "3. CA-01.3: z\n"})
+            for word in ("and", "y"):
+                cell = f"CA-01.1, CA-01.2, {word} CA-01.3"
+                report(passed.replace("CA-01.1", cell), 0, "pass 3 (3 total)")
+            for cell in (
+                "CA-01.1, boot store, disabled",
+                "CA-01.1, C",
+                "CA-01.1, 2 attempts",
+                "CA-01.1, cached",
+                "CA-01.1: CA-01.2",
+                "CA-01.1 — CA-01.2",
+                "CA-01.1: ca 3 veces",
+                "CA-01.1 — ca 3 veces",
+                "CA-01.1, and then fixed",
+                "CA-01.1, y luego",
+                "CA-01.1 (rechecked).",
+                "CA-01.1 a revisar",
+                "CA-01.1 to verify",
+                "CA-01.1: see CA-01.2.3",
+            ):
+                report(passed.replace("CA-01.1", cell), 0, "pass 1 (1 total)")
+            report(passed.replace("CA-01.1", "CA-01.1 to CA-01.2: CA-01.3"), 0, "pass 2")
+            for fragment in ("ca 3 veces", "CA 01.2"):
+                row = passed.replace("CA-01.1", f"CA-01.1, {fragment}")
+                output = report(fail + row, 1, "04-quality.md:3: invalid verification row")
+                assert "colon or em dash" in output and fragment not in output, output
+                assert "CA-01.1: fail (d1) 04-quality.md:2" in output, output
+            for cell in (
+                "CA-01.1.3",
+                "CA-01.12.3",
+                "CA-01.1 CA-01.2",
+                "CA-01.1 CA-01.2.3",
+                "CA-01.1 a CA-01.2 CA-01.3",
+                "CA-01.1; CA-01.2",
+                "CA-01.1 / CA-01.2",
+                "CA-01.1, CA",
+                "CA-01.1, ca-01.2",
+                "CA-01.1, CA 01.2",
+                "CA-01.1 andCA-01.2",
+                "CA-01.1 to CA",
+                "CA-01.1 to 3",
+                "CA-01.1-3",
+                "CA-01.1 to CA-01.2-3",
+                "CA-01.1, CA-01.",
+                "CA-01.1, and CA-01.",
+                "CA-01.1, y",
+                "CA-01.1, and",
+                "CA-01.1 and CA-",
+                "CA-01.1 y CA-01.x, CA-01.2",
+                "CA-01.1, , CA-01.2",
+                "CA-01.1,",
+                "CA-01.1 y",
+                "CA-01.1 to",
+                "CA-01.1 a CA-01.",
+                "CA-01.1-CA-01.2.3",
+                "CA-01.1 –",
+                "CA-01.1 to CA-01.2.3",
+                "CA-01.1 to CA-01.2 to CA-01.3",
+            ):
+                row = passed.replace("CA-01.1", cell)
+                output = report(fail + row, 1, "04-quality.md:3: invalid verification row")
+                assert "has no declaration" not in output, output
+                assert "fail 1 (1 total)" in output and "CA-01.1: fail (d1)" in output, output
+                report(passed + fail.replace("CA-01.1", cell), 1, "pass 1 (1 total)")
+            both = passed.replace("CA-01.1", "CA-01.1, CA-01.2")
+            bad = fail.replace("CA-01.1", "CA-01.1 a CA-01.2, CA-")
+            report(both + bad, 1, "pass 2 (2 total)")
+            # A later valid observation still applies. The bad row remains an error.
+            output = report(both + bad + fail, 1, "04-quality.md:3: invalid verification row")
+            assert "CA-01.1: fail (d1) 04-quality.md:4" in output and "pass 1" in output
 
+        def localized_results():
+            for column in ("Estado", "Outcome", "Veredicto", "Resultado"):
+                header = (
+                    "| HU | CA | %s | Fecha | Evidencia |\n|---|---|---|---|---|\n" % column
+                )
+                report(header + fail, 0, "fail 1 (1 total)")
+            report(
+                header.replace("Resultado", "Other") + fail,
+                1,
+                "unrecognized result column. "
+                "Use a result heading such as Result or Resultado in the third column.",
+            )
+            for result in ("pasa", "falla", "bloqueado"):
+                report(fail.replace("fail", result), 0, result + " 1 (1 total)")
+
+        def sparse_and_large_ranges():
+            sparse = (
+                intro + "- CA-01.1: one\n- CA-01.3: three\n- CA-01.4: four\n"
+                "## HU-010\n- CA-010.1: other story\n"
+                "## HU-02\n- CA-02.999999999: high\n- CA-02.1000000000: higher\n"
+            )
+            tree(docs, {hist: sparse})
+            for cell, problem in (
+                ("CA-01.1 to CA-01.10000", "CA-01.1 to CA-01.10000 exceeds"),
+                ("CA-01.1 to CA-01.4", "CA-01.1 to CA-01.4 exceeds"),
+                ("CA-01.1 to CA-01.3", "CA-01.2 has no declaration"),
+                ("CA-01.1, CA-01.01", "CA-01.01 has no declaration"),
+                ("CA-01.1, CA-010.1", "CA-010.1 belongs to HU-010"),
+                ("CA-01.02 to CA-01.3", "CA-01.02 to CA-01.3 has inconsistent padding."),
+                ("CA-01.02 to CA-01.1", "CA-01.02 to CA-01.1 descends."),
+                ("CA-01.٢ to CA-01.3", "requires digits 0-9"),
+                ("CA-01.2 to CA-010.1", "spans different stories"),
+                ("CA-01.2 to CA-01.3", "CA-01.2 has no declaration"),
+            ):
+                row = "| HU-01 | %s | pass | d2 | orange notebook |\n" % cell
+                output = report(fail + row, 1, "04-quality.md:3:")
+                assert problem in output and "fail 1 (1 total)" in output, output
+                assert "CA-01.1: fail (d1) 04-quality.md:2" in output, output
+            long_suffix = "9876543210123456" + "7" * 4984
+            long_id = "CA-01." + long_suffix
+            digit_limit = getattr(sys, "get_int_max_str_digits", lambda: 0)()
+            for cell, problem in (
+                ("%s to CA-01.3" % long_id, "descends"),
+                ("CA-01.1 to %s" % long_id, "exceeds the number of criteria declared"),
+            ):
+                row = "| HU-01 | %s | pass | d2 | orange notebook |\n" % cell
+                output = report(fail + row, 1, "04-quality.md:3: invalid verification row")
+                line = next(
+                    line
+                    for line in output.splitlines()
+                    if line.startswith("04-quality.md:3:")
+                )
+                if digit_limit and digit_limit < len(long_suffix):
+                    problem = "exceeds the integer conversion limit"
+                assert problem in line and len(line) < 200, line
+                assert "CA-01.9876543210123456... (5000 digits)" in line, line
+                assert long_suffix not in output, output
+                assert "CA-01.1: fail (d1) 04-quality.md:2" in output, output
+            long_story = sparse.replace(
+                "## HU-010\n", "- %s: long suffix\n## HU-010\n" % long_id
+            )
+            tree(docs, {hist: long_story})
+            report(
+                fail + "| HU-01 | %s to %s | pass | d2 | seen |\n" % (long_id, long_id),
+                0,
+                "fail 1, pass 1 (2 total)",
+            )
+            tree(docs, {hist: sparse})
+            mixed = "| HU-01 | CA-01.1, CA-01.2 | pass | d2 | orange notebook |\n"
+            report(
+                fail.replace("fail", "done") + mixed,
+                1,
+                "04-quality.md:2: invalid result for CA-01.1",
+            )
+            output = report(
+                fail + mixed.replace("pass", "done"), 1, "CA-01.2 has no declaration"
+            )
+            assert "invalid result" not in output, output
+            high = "CA-02.999999999 to CA-02.1000000000"
+            ids = ["CA-02.999999999", "CA-02.1000000000"]
+            assert criteria(high + ", " + high, Counter({"02": 2}), ids) == ids
+            report(
+                fail + "| HU-02 | %s | pass | d2 | seen |\n" % high,
+                0,
+                "pass 2, fail 1 (3 total)",
+            )
+            tree(docs, {hist: sparse + "## HU-01\n- CA-01.4: duplicate\n"})
+            output = report(
+                fail + mixed.replace("CA-01.2", "CA-01.4"),
+                1,
+                "04-quality.md:3: CA-01.4 has multiple declarations",
+            )
+            assert "fail 1 (1 total)" in output, output
+            report(
+                fail + "| HU-01 | CA-01.1 to CA-01.4 | pass | d2 | seen |\n",
+                1,
+                "CA-01.1 to CA-01.4 exceeds",
+            )
+
+        criterion_declarations()
+        verification_rows()
+        criterion_lists()
+        localized_results()
+        sparse_and_large_ranges()
+
+
+def test_cross_feature_status(expect, count, NAMES):
     with tempfile.TemporaryDirectory() as tmp:
         docs = Path(tmp) / "docs"
         hist = "features/search/stories.md"
@@ -654,6 +695,8 @@ def selftest(check, count, coverage, criteria, main, status, NAMES):
         assert count("stories.md")[0] == 15
         assert count("04-quality.md")[0] == 11
 
+
+def test_padded_criterion_ids(expect):
     with tempfile.TemporaryDirectory() as tmp:
         docs = Path(tmp) / "docs"
         quality = "04-quality.md"
@@ -722,6 +765,8 @@ def selftest(check, count, coverage, criteria, main, status, NAMES):
         output = expect(1, "CA-01.02 belongs to HU-01", "--status", docs)
         assert "blocked 5, pass 2 (7 total)" in output, output
 
+
+def test_unicode_and_mixed_width_ranges(expect):
     with tempfile.TemporaryDirectory() as tmp:
         docs = Path(tmp) / "docs"
         quality = "04-quality.md"
@@ -757,6 +802,8 @@ def selftest(check, count, coverage, criteria, main, status, NAMES):
             assert "pass 5, blocked 1 (6 total)" in output, output
             assert "HU-01 CA-01.2: blocked (d1) 04-quality.md:2" in output, output
 
+
+def test_notes_examples_and_paths(check):
     with tempfile.TemporaryDirectory() as tmp:
         docs = Path(tmp) / "docs"
         tree(
@@ -790,8 +837,31 @@ def selftest(check, count, coverage, criteria, main, status, NAMES):
             assert any(expected in line for line in found), (expected, found)
         assert len(found) == 9, found
 
+
+def test_skill_size():
     skill = Path(__file__).resolve().parent.parent / "SKILL.md"
     body = skill.read_text(encoding="utf-8").split("---", 2)[2]
     for eol in ("\n", "\r\n"):
         size = len(body.replace("\n", eol))
         assert size <= 19000, "SKILL.md body is %d chars with %r" % (size, eol)
+
+
+def selftest(check, count, coverage, criteria, main, status, NAMES):
+    test_coverage_labels(coverage)
+    clean = clean_project()
+    test_decision_index_headings(check, clean)
+    test_decision_numbering(check, clean)
+    test_structural_errors(check, clean)
+    test_checklist_and_status_summary(count, status)
+    test_criterion_ranges(criteria)
+
+    expect = cli_expectations(main)
+    test_document_discovery(expect)
+    test_verified_stories(expect)
+    test_feature_coverage_links(check, expect)
+    test_verification_log(expect, criteria)
+    test_cross_feature_status(expect, count, NAMES)
+    test_padded_criterion_ids(expect)
+    test_unicode_and_mixed_width_ranges(expect)
+    test_notes_examples_and_paths(check)
+    test_skill_size()
