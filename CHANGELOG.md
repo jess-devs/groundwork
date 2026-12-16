@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.1 - Unreleased
+
+- Move checker tests to `scripts/selftest_docs.py`. Only
+  `check_docs.py --selftest` loads the file.
+
 ## 0.11.0 - 2026-12-15
 
 - `--status` now exits with code 1 when a story marked `verified` or

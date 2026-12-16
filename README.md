@@ -103,6 +103,9 @@ Run this from the project root. Replace `<skill directory>` with the folder
 containing the loaded `SKILL.md`. If the script is missing, Groundwork reports
 the expected path.
 
+Run `python "<skill directory>/scripts/check_docs.py" --selftest` to test the
+checker. Only this command loads `selftest_docs.py` from the same directory.
+
 The checker reports undefined references, conflicting IDs, requirements
 no story covers, stories with no criterion and pointers to missing files.
 Decision IDs are global by default. If features number their decisions
@@ -178,7 +181,7 @@ stay fixed.
 ├── skills/groundwork/      -> the skill, which is what you install
 │   ├── SKILL.md            -> the rules
 │   ├── references/         -> interview, templates, methodology, checklist, rationale
-│   └── scripts/            -> check_docs.py
+│   └── scripts/            -> check_docs.py, selftest_docs.py
 ├── assets/                 -> images for this README
 └── CHANGELOG.md            -> every rule and the failure that produced it
 ```
