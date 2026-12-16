@@ -99,9 +99,15 @@ again. You still decide whether to approve documents or change scope.
 python "<skill directory>/scripts/check_docs.py" docs/
 ```
 
-Run this from the project root. Replace `<skill directory>` with the folder
+Run this from the project root. Replace `docs/` with your documentation
+folder if it differs. Both the structural check and `--status` can suggest
+a child folder, but only check the folder you pass.
+Replace `<skill directory>` with the folder
 containing the loaded `SKILL.md`. If the script is missing, Groundwork reports
 the expected path.
+
+Run `python "<skill directory>/scripts/check_docs.py" --selftest` to test the
+checker. Only this command loads `selftest_docs.py` from the same directory.
 
 The checker reports undefined references, conflicting IDs, requirements
 no story covers, stories with no criterion and pointers to missing files.
@@ -116,6 +122,8 @@ The checker also supports two reporting modes.
   from the totals. It flags stories marked `verified` or `verificada` if any
   criterion failed, is blocked or lacks a valid result. Evidence stays in the log.
 - `--count <file>` gives the number of checklist items that apply to a file.
+  Pass a name such as `plan.md` or a file path. The file can be new.
+  A directory or an empty argument returns code 2.
   Groundwork reports counts only after obtaining that number and reviewing
   every item. Otherwise it names the pending checks. Acceptance criterion
   results stay separate.
@@ -178,7 +186,7 @@ stay fixed.
 ├── skills/groundwork/      -> the skill, which is what you install
 │   ├── SKILL.md            -> the rules
 │   ├── references/         -> interview, templates, methodology, checklist, rationale
-│   └── scripts/            -> check_docs.py
+│   └── scripts/            -> check_docs.py, selftest_docs.py
 ├── assets/                 -> images for this README
 └── CHANGELOG.md            -> every rule and the failure that produced it
 ```
