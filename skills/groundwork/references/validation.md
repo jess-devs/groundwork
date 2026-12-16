@@ -4,27 +4,17 @@ Run the relevant checklist before presenting an artifact. Fix what fails, then
 present. If something cannot be fixed without information you do not have, mark
 the line as an open question rather than filling the gap with a guess.
 
-Run `scripts/check_docs.py` first, from wherever the skill is installed, with
-`docs/` as its argument. `SKILL.md` shows the invocation. It settles the
-structural lines
-on this page without your judgement: broken identifier references, requirements
-no story covers, stories with no criterion, decisions missing from the index,
-pointers to files that are not there, a missing header block. Those items are
-marked below with `[checker]`. What it reports is fixed before presenting, like
-any other failure, and a line it cannot decide is still yours to read.
+Resolve `scripts/check_docs.py` relative to the loaded `SKILL.md`. Run it
+from the project root against the agreed documentation directory. Report
+the expected path if missing. Fix issues marked `[checker]` and review
+the remaining items by hand.
 
-Report the outcome using the line defined in `SKILL.md`: the label, then three
-counts in this order, each naming what it refers to, with the wording in the
-working language (`SKILL.md` shows the English and Spanish forms). The report
-goes in the message, never inside the artifact: a checklist result written into
-the document is not a report, it is an unsupported claim sitting where the work
-should be.
-
-The first count is not chosen. It is the number of items below that apply to the
-artifact being presented, counting the `Every artifact` block plus the block
-named after the file. It is knowable before the check starts and can be counted
-back against this page. The other two name what they refer to, always. A count
-standing on its own is the part of the report that nobody can check.
+Follow the report format in `SKILL.md` outside the artifact. Skip reports
+in simulations. Use numbers only after `--count <file>` returns the total
+for `Every artifact` and the file's own section and you review every item.
+Otherwise report validation pending and name the missing checks without
+numbers. Identify each fixed or open checklist item. Report findings and
+acceptance criterion results separately.
 
 Apply the same checklist to both [file names](templates.md#names-and-language).
 For example, `--count stories.md` and `--count historias.md` both include the
@@ -41,7 +31,9 @@ Use these Markdown conventions for the checker.
   or `Notas`. The checker skips declarations and coverage fields in those
   notes sections, including under nested headings. Record verification
   results in the quality log. Story status comes from `**Status.**`,
-  `**Estado.**` or `**Statut.**`. A missing field appears as `?`.
+  `**Estado.**` or `**Statut.**`. All three labels also accept a colon after
+  the bold text, as in `**Status**: verified`. The last such field outside
+  `Notes` or `Notas` wins. A missing field appears as `?`.
 - Put the story, criterion, result, date and evidence in that order. Along with
   `Result` and `Resultado`, the checker accepts `Estado`, `Outcome` and
   `Veredicto` as result column headings. It skips measurement tables with
@@ -74,6 +66,12 @@ Use these Markdown conventions for the checker.
   rows remain errors. A date or evidence cell containing only `-`, `–` or `—`
   counts as empty. Review flagged rows before relying on the totals. Read the
   original log to check past results and judge the evidence.
+- `--status` checks stories whose full status is `verified` or `verificada`,
+  ignoring case. It exits with code 1 if any criterion failed, is blocked or
+  lacks a valid result. Ambiguous IDs and invalid results keep their own
+  diagnostics. Reopen the story or record a new observation as appropriate.
+  Other labels are left uninterpreted. An open story can have all its criteria
+  passing while it awaits review. The checker never changes the documents.
 - Simple relative Markdown links resolve from the containing file. For code
   spans, qualify local directory pointers with `./`, `../`, `docs/` or
   `features/`. Bare directory examples and generic feature file names in
@@ -167,6 +165,9 @@ of superseded decisions. Run the checker again on the combined tree.
 
 - [ ] The order is justified, not alphabetical or arbitrary.
 - [ ] Dependencies between stories are stated.
+- [ ] At a pause or transfer, the plan and any handoff specify authorized
+      actions, reserved approvals, who can grant them and the need for
+      permission before external effects. Include an expiry only if specified.
 - [ ] Assignment section present only if the team is a group.
 
 ## 03-arquitectura.md and decisiones.md
@@ -203,13 +204,10 @@ of superseded decisions. Run the checker again on the combined tree.
 - [ ] `plan.md` matches the order and dependencies actually followed.
 - [ ] [checker] The decision index in `03-arquitectura.md` lists every decision
       recorded.
-- [ ] `AGENTS.md` exists, carries the three execution rules in full, and every
-      row of its table points at a file that exists. A repository with `docs/`
-      and no `AGENTS.md` is a defect.
-- [ ] An `AGENTS.md` that was already there was added to and not replaced:
-      everything it said before is still in it, in the order it was in. If the
-      repository uses `CLAUDE.md` for the same purpose, the rules went there
-      instead of into a second entry point.
+- [ ] The repository instructions (`AGENTS.md`, `CLAUDE.md` or equivalent)
+      contain all three template rules and point to existing files.
+- [ ] Existing content and order are intact. No duplicate rules or second
+      instructions file were added.
 - [ ] No two artifacts contradict each other.
 - [ ] Each piece of content is in the artifact that owns it: criteria and
       results in `04-calidad.md`, decisions in `decisiones.md`, order in
@@ -221,10 +219,14 @@ of superseded decisions. Run the checker again on the combined tree.
 - [ ] Decisions it took are in `decisiones.md`, including ones it took on its
       own initiative.
 - [ ] Gaps it exposed that no criterion covers are named, not absorbed.
-- [ ] Artifacts it wrote are referenced from `AGENTS.md`, with what they govern.
+- [ ] Artifacts it wrote are linked from the repository instructions with
+      what they govern.
 
 ## Before closing a story
 
+- [ ] Run `--status docs/` and confirm each criterion has a current passing
+      observation. Check the repository's required reviews and other closing
+      conditions separately. Leave the story open until all are met.
 - [ ] Each criterion checked individually and recorded as pass, fail or blocked,
       never a partial result. Evidence from a stand-in (mock, self-check,
       offscreen render) is `blocked`; what the user reports is recorded as

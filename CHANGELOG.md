@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.11.0 - Unreleased
+
+- `--status` now exits with code 1 when a story marked `verified` or
+  `verificada` has a failed, blocked or unreported criterion. Check scripts
+  that rely on the exit code. The structural check is unchanged.
+- Resume from the first missing dependency in partial documentation. Keep
+  existing approvals and ask for review of reconstructed decisions.
+- Continue from implementation to local verification when both are already
+  authorized. Permission to work leaves document approvals unchanged.
+- Under a tight deadline, agree on a smaller scope and record how to resume
+  deferred checks. Check required repository reviews before closing stories.
+- Use the repository's existing instructions file for the documentation
+  index and three rules, including when tools read `CLAUDE.md`.
+- Record authorized actions, reserved approvals and any expiry in plans
+  and handoffs. Require permission before external effects.
+- Leave unrelated or generated `docs/` files untouched during adoption.
+  Check both English and Spanish names before creating documents.
+- Locate the checker relative to the loaded `SKILL.md` and report a missing
+  script. Report applicable checks only after `--count` and a full review.
+  Otherwise name pending checks. Keep criterion results separate.
+
 ## 0.10.1 - 2026-12-14
 
 - `--status` now rejects the entire verification row when a criterion list

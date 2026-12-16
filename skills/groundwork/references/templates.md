@@ -3,15 +3,14 @@
 The example environment file keeps every variable with an empty value and marks
 which are secret and which are safe to expose to a client.
 
-With a filesystem, artifacts go to `docs/`. Without one, produce the same
-Markdown in the conversation, one document per message, naming the file each
-block belongs to.
+With a filesystem, use the agreed directory wherever `docs/` appears below.
+Without one, present one Markdown document per message and name its file.
 
 Material the user supplies so that agents have it (a brief, a challenge
 statement, rules, notes) goes in `docs/referencias/`, one file named for what
 it is, kept word for word under one first line: "Supplied by the user on
-<date>; original text, unedited." Point at it from the `AGENTS.md` table. It is
-quoted, not rewritten into these templates, and the checker skips it.
+<date>; original text, unedited." Link it from the documentation
+index in the repository instructions. The checker skips supplied material.
 
 ## Names and language
 
@@ -202,9 +201,12 @@ Covers: RF-01
 (in the working language: `pendiente` | `en progreso` | `verificada`)
 ```
 
-Criteria are numbered `CA-<story-number>.<n>` (e.g. `CA-01.1`) so that
-`04-calidad.md` and the handoff to another skill can reference each one by ID
-instead of by quoting its text.
+Number each criterion `CA-<story-number>.<n>` (e.g. `CA-01.1`). Use the ID in
+`04-calidad.md`. Include the ID, text and threshold in each handoff so the
+recipient knows exactly what to verify.
+
+Keep the story open until every criterion has a current passing observation
+and all required repository reviews and closing conditions are complete.
 
 Criteria are written so that a person can look at the running system and say yes
 or no without interpretation. Compare:
@@ -243,10 +245,13 @@ Group: who takes what, and which stories can proceed in parallel.
 What could force this plan to change.
 ```
 
-When work pauses or changes hands, note the current story, revision, next
-step and any approval still needed under Order. State what the next person
-or agent may do and who can approve the rest. Link to the verification log
-for the observations behind the current status.
+When work pauses or changes hands, record the story, revision and next step
+under Order. In both Order and the handoff, state the authorized actions,
+what the user reserved and who can approve the rest. Reuse known approvers.
+Include an expiry only if specified. Require permission before external effects
+so agents without Groundwork know the limits. Link to the verification log
+for the observations behind the current status. For each deferred check,
+name what would let it resume and what to do next.
 
 ---
 
@@ -367,22 +372,15 @@ features reuse an ID, check the evidence to identify the feature the row covers.
 
 ---
 
-## AGENTS.md
+## Repository instructions
 
-Not part of `docs/`, but part of the contract: it is written in the same turn as
-the first artifacts that create `docs/`, not offered afterwards. It sits at the
-repository root and is the entry point most tools read on their own, which makes
-it the only place the three rules reach an agent that never loaded this skill.
-It names the contract and points at everything else rather than restating it,
-except those three rules, which it carries in full for exactly that reason.
-
-This is the shape of a file you are creating. When one is already there, take
-the two sections below and add them to it, keeping everything it already says
-in the order it says it, under whatever title it already has. Most existing
-`AGENTS.md` files hold the build commands and the house conventions, which are
-the parts a team notices missing. If the repository uses `CLAUDE.md` or another
-file the same way, add the sections there rather than creating a second entry
-point, and say which file you used.
+Use the file the repository's tools read (`AGENTS.md`, `CLAUDE.md` or an
+equivalent). If none exists, create `AGENTS.md` at the repository root.
+Name the file you used. With the first artifacts, add the documentation
+index and all three rules below. Preserve the existing text and order.
+Update these sections in place without duplicating rules or files.
+For a directory other than `docs/`, use Markdown links or prefix directory
+paths in the root instructions with `./` (e.g. `./groundwork-docs/features/`).
 
 ```markdown
 # <project name>

@@ -533,6 +533,7 @@ def status(docs):
     _, artifacts = project(docs)
     out, issues = [], []
     owners = {}
+    verified = []
     total = 0
     for path, hist in artifacts.items():
         if path.name != "historias.md":
@@ -540,10 +541,16 @@ def status(docs):
         labels = []
         for hu, body, declared in story_blocks(read_markdown(hist)):
             values = re.findall(
-                r"^\*\*(?:Status|Estado|Statut)[.:]\*\*[ \t]*(\S.*)$", body, re.M | re.I
+                r"^\*\*(?:Status|Estado|Statut)(?:[.:]\*\*|\*\*:)[ \t]*(\S.*)$",
+                without_notes(body),
+                re.M | re.I,
             )
-            label = values[-1] if values else "?"
-            labels.append("%s %s" % (display_id(hu), label.strip()))
+            label = values[-1].strip() if values else "?"
+            labels.append("%s %s" % (display_id(hu), label))
+            if label.casefold() in ("verified", "verificada"):
+                verified.append(
+                    (hist.relative_to(docs.parent).as_posix(), hu, declared)
+                )
             if not declared:
                 issues.append(
                     "%s: %s has no acceptance criterion" % (hist, display_id(hu))
@@ -631,6 +638,21 @@ def status(docs):
             "%s: invalid result for %s. Use pass, fail, blocked, pasa, falla, or bloqueado."
             % (location, display_id(ca))
         )
+    # Use each story's own declarations. Feature folders may reuse a story ID.
+    for path, hu, declared in verified:
+        for ca in declared:
+            if ca in ambiguous or ca in invalid:
+                continue
+            reason = "has no valid result"
+            if ca in latest:
+                result, _, location = latest[ca]
+                if result in ("pass", "pasa"):
+                    continue
+                reason = f"is {result} at {location}"
+            issues.append(
+                f"{path}: {display_id(hu)} is marked verified but {display_id(ca)} "
+                f"{reason}. Reopen the story or record a passing observation."
+            )
     if latest:
         tally = Counter(result for result, _, _ in latest.values())
         out.append(
@@ -907,6 +929,73 @@ def selftest():
         tree(docs, {"features/search/historias.md": "> draft\n"})
         for args in [(docs,), ("--status", docs), ("--count", docs / hist)]:
             expect(1, "both historias.md and stories.md", *args)
+
+    for filename, quality, field, closed, good, bad, blocked in (
+        ("stories.md", "04-quality.md", "Status", "Verified", "pass", "fail", "blocked"),
+        ("historias.md", "04-calidad.md", "Estado", "VERIFICADA", "pasa", "falla", "bloqueado"),
+    ):
+        with tempfile.TemporaryDirectory() as tmp:
+            docs = Path(tmp) / "docs"
+            hist = f"features/search/{filename}"
+            story = "> draft\n## HU-01\n1. CA-01.1: x\n2. CA-01.2: y\n"
+            label = f"**{field}.** {closed}\n"
+            tree(docs, {hist: story + label + "### Notas\n**Estado.** pendiente\n"})
+            first = f"> draft\n| HU-01 | CA-01.1 | {good} | d1 | seen |\n"
+            row = "| HU-01 | CA-01.2 | %s | d2 | seen |\n"
+            passed = first + row % good
+            warning = f"docs/{hist}: HU-01 is marked verified but CA-01.2"
+            for log, reason in (
+                (first, "has no valid result"),
+                (first + row % blocked, f"is {blocked} at {quality}:3"),
+                (first + row % bad, f"is {bad} at {quality}:3"),
+                (passed + row % blocked, f"is {blocked} at {quality}:4"),
+            ):
+                tree(docs, {quality: log})
+                expect(0, "Structural errors in %s: 0" % docs, docs)
+                output = expect(1, f"{warning} {reason}", "--status", docs)
+                assert output.count("is marked verified") == 1, output
+                tree(docs, {quality: log + row % good})
+                expect(0, f"{good} 2 (2 total)", "--status", docs)
+
+            tree(docs, {quality: first + row % "unknown"})
+            output = expect(1, "invalid result for CA-01.2", "--status", docs)
+            assert warning not in output, output
+            tree(docs, {quality: first + row % "unknown" + row % good})
+            expect(0, f"{good} 2 (2 total)", "--status", docs)
+            tree(docs, {quality: passed + row % ""})
+            output = expect(1, "invalid verification row", "--status", docs)
+            assert warning not in output and f"{good} 2 (2 total)" in output, output
+
+            tree(docs, {quality: first + row % blocked})
+            for prefix in (f"**{field}**:", f"**{field}:**", "**Statut**:"):
+                tree(docs, {hist: story + f"{prefix} {closed}\n"})
+                expect(1, f"{warning} is {blocked} at {quality}:3", "--status", docs)
+                tree(docs, {hist: story + f"{prefix} verified locally\n"})
+                expect(0, "HU-01 verified locally", "--status", docs)
+            for state in ("pending", "en progreso", "verified locally"):
+                tree(
+                    docs,
+                    {
+                        hist: story
+                        + label
+                        + f"**{field}.** {state}\n### Notes\n"
+                        + label
+                    },
+                )
+                expect(0, f"HU-01 {state}", "--status", docs)
+
+            # The same HU number in a second feature has its own criteria.
+            other = f"features/save/{filename}"
+            tree(docs, {other: "> draft\n## HU-01\n1. CA-01.3: z\n" + label})
+            expect(
+                1,
+                f"docs/{other}: HU-01 is marked verified but CA-01.3",
+                "--status",
+                docs,
+            )
+            tree(docs, {other: "> draft\n## HU-01\n1. CA-01.2: z\n" + label})
+            output = expect(1, "CA-01.2 declared in save, search", "--status", docs)
+            assert "is marked verified" not in output, output
 
     with tempfile.TemporaryDirectory() as tmp:
         docs = Path(tmp) / "docs"

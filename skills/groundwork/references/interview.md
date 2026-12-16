@@ -26,6 +26,13 @@ Stop asking when the remaining unknowns can be recorded as assumptions without
 changing the shape of the work. Perfect information is not the goal; recorded
 uncertainty is.
 
+**Tight deadlines.** If the work won't fit, offer a smaller flow that can
+be verified in time. Confirm what to defer before changing scope. Keep the
+agreed criteria, reviews and approvals for the remaining work. If a request
+to pause could interrupt unrelated checks, clarify which checks to pause.
+Record the next step and what would let each deferred check resume in the
+plan and verification log.
+
 ## Phase 1: new project
 
 **Problem.** What is happening today that made this worth building? Who feels
@@ -48,8 +55,8 @@ decided, write "not decided, resolved in Phase 4" and move on.
 
 **Scale and quality.** How many users, roughly? What happens if it is down for
 an hour? What data in it would hurt if leaked? Who is allowed to see it, and who
-is not? Ask for numbers; if the user has none, record "no stated target" rather
-than choosing one.
+is not? Ask for numbers only where a stated constraint needs a threshold.
+If the user has none, record "no stated target".
 
 **Team.** Solo or with others? If others, how is work divided, and is there a
 review step?
@@ -62,10 +69,11 @@ to call the first version finished?
 
 ## Phase 3: new feature on an existing system
 
-After reconnaissance, summarize the codebase. In `new-feature`, use these
-questions for gaps or conflicts that affect the feature, then propose a slice
-for approval. In `adopt`, wait for the user to review the reconstructed
-documents before proposing a slice.
+Use the reconnaissance summary. In `new-feature`, ask only about gaps or
+conflicts that affect the feature, then propose a slice for approval. If the
+documents are incomplete, check what is approved, what was explicitly skipped
+and what this feature still needs. Wait for the user to review reconstructed
+material before relying on it. In `adopt`, get that review before proposing a slice.
 
 **Fit.** What part of the current system does this touch? Is there an existing
 flow it extends, or is it genuinely new territory?
