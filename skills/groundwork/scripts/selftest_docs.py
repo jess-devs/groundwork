@@ -218,8 +218,9 @@ def _test_checklist_and_status_summary(count, status):
                 "| HU-02 | CA-02.1: y | blocked | 2026-01-02 | code changed |\n",
             },
         )
-        assert count("features/reserva/historias.md", base / "validation.md")[0] == 5
-        assert count("docs/02-requisitos.md", base / "validation.md")[0] == 3
+        checklist = base / "validation.md"
+        assert count(base / "docs/features/reserva/historias.md", checklist)[0] == 5
+        assert count(base / "docs/02-requisitos.md", checklist)[0] == 3
         lines, issues = status(base / "docs")
         assert not issues, issues
         assert lines[0] == "reserva: HU-01 verified, HU-02 en progreso", lines
@@ -253,6 +254,47 @@ def cli_expectations(main):
     return expect
 
 
+def _test_count_paths(expect):
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp) / "plan.md"
+        folder.mkdir()
+        missing = str(Path(tmp) / "future")
+        suffixes = ("/", "\\", "/.", "/..", "\\.", "\\..")
+        for path in ("", ".", folder.anchor, folder, *(missing + s for s in suffixes)):
+            output = expect(2, "plan.md", "--count", path)
+            assert "N =" not in output and "Traceback" not in output, output
+        expect(2, "plan.md", "--count")
+        expect(0, "N = 12", "--count", Path(tmp) / "features/search/plan.md")
+        expect(0, "N = 8", "--count", Path(tmp) / "notes.md")
+        for name in ("historias.md", "stories.md"):
+            expect(0, "N = 15", "--count", Path(tmp) / "features/search" / name)
+
+
+def _test_documentation_root(expect):
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        for mode in ((), ("--status",)):
+            expect(1, "documentation folder", *mode, root)
+        tree(root, {"docs/manual.md": "# Generated", "docs/stories.md": "# Example"})
+        for folder in (".git", "node_modules"):
+            tree(root / folder, {"00-context.md": "> draft\n"})
+            expect(0, "No stories yet", "--status", root / folder)
+        for mode in ((), ("--status",)):
+            output = expect(1, "docs/ or the agreed documentation root", *mode, root)
+            assert "Possible documentation folder" not in output, output
+        story = "> draft\n## HU-01\n1. CA-01.1: saved\n"
+        tree(root, {"design/features/save/historias.md": story})
+        for mode in ((), ("--status",)):
+            output = expect(1, str(root.resolve() / "design"), *mode, root)
+            assert output.rstrip().endswith(str(root.resolve() / "design")), output
+        expect(0, "Structural errors", root / "design")
+        expect(0, "HU-01", "--status", root / "design")
+        tree(root, {"docs/00-context.md": "> draft\n"})
+        for mode in ((), ("--status",)):
+            output = expect(1, "no recognized Groundwork", *mode, root)
+            assert "Possible documentation folder" not in output, output
+
+
 def _test_document_discovery(expect):
     with tempfile.TemporaryDirectory() as tmp:
         docs = Path(tmp) / "docs"
@@ -260,6 +302,8 @@ def _test_document_discovery(expect):
         tree(docs, {"notes.md": "> draft\n"})
         expect(1, "no recognized Groundwork", "--status", docs)
         tree(docs, {"00-context.md": "> draft\n"})
+        for mode in ((), ("--status",)):
+            expect(1, str(docs.resolve()), *mode, docs.parent)
         tree(docs, {"notes/historias.md": "> draft\n", "notes/stories.md": "> draft\n"})
         expect(0, "Structural errors in %s: 0" % docs, docs)
         expect(0, "N = 15", "--count", docs / "notes/stories.md")
@@ -693,8 +737,8 @@ def _test_cross_feature_status(expect, count, NAMES):
 
         for es, en in NAMES.items():
             assert count(docs / "example" / es) == count(docs / "example" / en)
-        assert count("stories.md")[0] == 15
-        assert count("04-quality.md")[0] == 11
+        assert count(docs / "example/stories.md")[0] == 15
+        assert count(docs / "example/04-quality.md")[0] == 11
 
 
 def _test_padded_criterion_ids(expect):
@@ -857,6 +901,8 @@ def selftest(check, count, coverage, criteria, main, status, NAMES):
     _test_criterion_ranges(criteria)
 
     expect = cli_expectations(main)
+    _test_count_paths(expect)
+    _test_documentation_root(expect)
     _test_document_discovery(expect)
     _test_verified_stories(expect)
     _test_feature_coverage_links(check, expect)

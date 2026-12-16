@@ -2,6 +2,10 @@
 
 ## 0.11.1 - 2026-12-16
 
+- `--count` rejects directories and empty paths with code 2. File names
+  and paths to planned documents still work.
+- The structural check and `--status` suggest the documentation folder
+  when given a project root with no recognized documents. Both still exit 1.
 - Move checker tests to `scripts/selftest_docs.py`. The checker loads them
   only with `--selftest`. Running pytest on the file invokes the same command.
 

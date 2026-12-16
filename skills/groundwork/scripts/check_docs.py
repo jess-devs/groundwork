@@ -82,6 +82,14 @@ def canonical(path, check_pair=True):
     return name
 
 
+def recognized(parts):
+    if not parts or CANONICAL.get(parts[-1], parts[-1]) not in NAMES:
+        return False
+    if parts[-1][0].isdigit():
+        return len(parts) == 1
+    return len(parts) == 3 and parts[0] == "features"
+
+
 def project(docs):
     md, artifacts = [], {}
     for p in sorted(docs.rglob("*.md")):
@@ -89,22 +97,23 @@ def project(docs):
         if parts[0] in ("referencias", "references"):
             continue
         md.append(p)
-        feature = len(parts) == 3 and parts[0] == "features"
-        if (len(parts) == 1 and p.name[0].isdigit()) or (
-            feature and not p.name[0].isdigit()
-        ):
-            name = canonical(p)
-            if name in NAMES:
-                artifacts[p.with_name(name)] = p
-    if not md:
-        raise ValueError(
-            "%s: no Markdown files. Pass the project documentation folder." % docs
-        )
+        if recognized(parts):
+            artifacts[p.with_name(canonical(p))] = p
     if not artifacts:
-        raise ValueError(
-            "%s: no recognized Groundwork documents. "
-            "Add a document such as 00-context.md or 00-contexto.md." % docs
-        )
+        reason = "no recognized Groundwork documents" if md else "no Markdown files"
+        hint = "Pass the documentation folder (docs/ or the agreed documentation root)."
+        candidates = set()
+        for p in md:
+            parts = p.relative_to(docs).parts
+            if parts[0] in (".git", "node_modules"):
+                continue
+            if recognized(parts[1:]) and p.is_file():
+                candidates.add(docs / parts[0])
+        if len(candidates) == 1:
+            hint += " Possible documentation folder: %s" % candidates.pop()
+        else:
+            hint += " Look for a document such as 00-context.md or 00-contexto.md."
+        raise ValueError("%s: %s. %s" % (docs, reason, hint))
     folders = {p.parent for p in artifacts}
     for p in md:
         if p.parent.parent == docs / "features" and p.parent not in folders:
@@ -384,6 +393,9 @@ def count(artifact, checklist=None):
         or Path(__file__).resolve().parent.parent / "references" / "validation.md"
     )
     path = Path(artifact)
+    leaf = posixpath.basename(str(artifact).replace("\\", "/"))
+    if leaf in ("", ".", "..") or not path.name or path.is_dir():
+        raise IsADirectoryError("--count needs a file name or path, for example plan.md")
     name = canonical(
         path, path.name[0].isdigit() or path.parent.parent.name == "features"
     )
@@ -707,10 +719,8 @@ def run(argv):
         print("selftest ok")
         return 0
     if "--count" in argv:
-        if argv[-1] == "--count":
-            print("--count needs an artifact name")
-            return 2
-        n, used = count(argv[argv.index("--count") + 1])
+        artifact = "" if argv[-1] == "--count" else argv[argv.index("--count") + 1]
+        n, used = count(artifact)
         print("N = %d: %s" % (n, " + ".join(used)))
         return 0
     rest = [a for a in argv[1:] if a != "--status"]

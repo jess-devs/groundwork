@@ -99,7 +99,10 @@ again. You still decide whether to approve documents or change scope.
 python "<skill directory>/scripts/check_docs.py" docs/
 ```
 
-Run this from the project root. Replace `<skill directory>` with the folder
+Run this from the project root. Replace `docs/` with your documentation
+folder if it differs. Both the structural check and `--status` can suggest
+a child folder, but only check the folder you pass.
+Replace `<skill directory>` with the folder
 containing the loaded `SKILL.md`. If the script is missing, Groundwork reports
 the expected path.
 
@@ -119,6 +122,8 @@ The checker also supports two reporting modes.
   from the totals. It flags stories marked `verified` or `verificada` if any
   criterion failed, is blocked or lacks a valid result. Evidence stays in the log.
 - `--count <file>` gives the number of checklist items that apply to a file.
+  Pass a name such as `plan.md` or a file path. The file can be new.
+  A directory or an empty argument returns code 2.
   Groundwork reports counts only after obtaining that number and reviewing
   every item. Otherwise it names the pending checks. Acceptance criterion
   results stay separate.
