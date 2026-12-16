@@ -1,9 +1,9 @@
 # Changelog
 
-## 0.11.1 - Unreleased
+## 0.11.1 - 2026-12-16
 
-- Move checker tests to `scripts/selftest_docs.py`. Only
-  `check_docs.py --selftest` loads the file.
+- Move checker tests to `scripts/selftest_docs.py`. The checker loads them
+  only with `--selftest`. Running pytest on the file invokes the same command.
 
 ## 0.11.0 - 2026-12-15
 

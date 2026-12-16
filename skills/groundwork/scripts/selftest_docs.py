@@ -1,5 +1,6 @@
 """Regression tests loaded by check_docs.py --selftest."""
 
+import subprocess
 import sys
 import tempfile
 from collections import Counter
@@ -15,7 +16,7 @@ def tree(base, files):
         f.write_text(body, encoding="utf-8")
 
 
-def test_coverage_labels(coverage):
+def _test_coverage_labels(coverage):
     assert coverage("\nCouvre : RF-01, RNF-02\n") == {"RF-01", "RNF-02"}
     assert not coverage("\nNotes: RF-01\nSee RNF-02.\n")
     assert not coverage("\nText.\nCouvre : RF-01\n")
@@ -35,7 +36,7 @@ def clean_project():
     }
 
 
-def test_decision_index_headings(check, clean):
+def _test_decision_index_headings(check, clean):
     with tempfile.TemporaryDirectory() as tmp:
         base = Path(tmp)
         tree(base, clean)
@@ -54,7 +55,7 @@ def test_decision_index_headings(check, clean):
         assert not check(base / "docs")
 
 
-def test_decision_numbering(check, clean):
+def _test_decision_numbering(check, clean):
     with tempfile.TemporaryDirectory() as tmp:
         docs = Path(tmp) / "docs"
         a = "features/pago/decisiones.md"
@@ -161,7 +162,7 @@ def test_decision_numbering(check, clean):
             ), found
 
 
-def test_structural_errors(check, clean):
+def _test_structural_errors(check, clean):
     broken = dict(clean)
     broken["docs/features/reserva/requisitos.md"] += "\n### RF-02: cancelar\n"
     broken["docs/features/reserva/historias.md"] += "\n## HU-02: cancelar\n"
@@ -199,7 +200,7 @@ def test_structural_errors(check, clean):
             os.chdir(cwd)
 
 
-def test_checklist_and_status_summary(count, status):
+def _test_checklist_and_status_summary(count, status):
     with tempfile.TemporaryDirectory() as tmp:
         base = Path(tmp)
         tree(
@@ -230,7 +231,7 @@ def test_checklist_and_status_summary(count, status):
         assert len(lines) == 4, lines
 
 
-def test_criterion_ranges(criteria):
+def _test_criterion_ranges(criteria):
     counts = Counter({"01": 3, "02": 3})
     ids = ["CA-02.1", "CA-02.2", "CA-02.3", "CA-01.١", "CA-01.6", "CA-01.8"]
     assert criteria("CA-02.1 a CA-02.3", counts, ids) == ids[:3]
@@ -252,7 +253,7 @@ def cli_expectations(main):
     return expect
 
 
-def test_document_discovery(expect):
+def _test_document_discovery(expect):
     with tempfile.TemporaryDirectory() as tmp:
         docs = Path(tmp) / "docs"
         expect(2, "not a directory", "--status", docs)
@@ -275,7 +276,7 @@ def test_document_discovery(expect):
             expect(1, "both historias.md and stories.md", *args)
 
 
-def test_verified_stories(expect):
+def _test_verified_stories(expect):
     for filename, quality, field, closed, good, bad, blocked in (
         ("stories.md", "04-quality.md", "Status", "Verified", "pass", "fail", "blocked"),
         ("historias.md", "04-calidad.md", "Estado", "VERIFICADA", "pasa", "falla", "bloqueado"),
@@ -344,7 +345,7 @@ def test_verified_stories(expect):
             assert "is marked verified" not in output, output
 
 
-def test_feature_coverage_links(check, expect):
+def _test_feature_coverage_links(check, expect):
     with tempfile.TemporaryDirectory() as tmp:
         docs = Path(tmp) / "docs"
         hist = "features/guide/stories.md"
@@ -364,7 +365,7 @@ def test_feature_coverage_links(check, expect):
         expect(0, "Structural errors in %s: 0" % docs, docs)
 
 
-def test_verification_log(expect, criteria):
+def _test_verification_log(expect, criteria):
     with tempfile.TemporaryDirectory() as tmp:
         docs = Path(tmp) / "docs"
         hist = "features/search/stories.md"
@@ -622,7 +623,7 @@ def test_verification_log(expect, criteria):
         sparse_and_large_ranges()
 
 
-def test_cross_feature_status(expect, count, NAMES):
+def _test_cross_feature_status(expect, count, NAMES):
     with tempfile.TemporaryDirectory() as tmp:
         docs = Path(tmp) / "docs"
         hist = "features/search/stories.md"
@@ -696,7 +697,7 @@ def test_cross_feature_status(expect, count, NAMES):
         assert count("04-quality.md")[0] == 11
 
 
-def test_padded_criterion_ids(expect):
+def _test_padded_criterion_ids(expect):
     with tempfile.TemporaryDirectory() as tmp:
         docs = Path(tmp) / "docs"
         quality = "04-quality.md"
@@ -766,7 +767,7 @@ def test_padded_criterion_ids(expect):
         assert "blocked 5, pass 2 (7 total)" in output, output
 
 
-def test_unicode_and_mixed_width_ranges(expect):
+def _test_unicode_and_mixed_width_ranges(expect):
     with tempfile.TemporaryDirectory() as tmp:
         docs = Path(tmp) / "docs"
         quality = "04-quality.md"
@@ -803,7 +804,7 @@ def test_unicode_and_mixed_width_ranges(expect):
             assert "HU-01 CA-01.2: blocked (d1) 04-quality.md:2" in output, output
 
 
-def test_notes_examples_and_paths(check):
+def _test_notes_examples_and_paths(check):
     with tempfile.TemporaryDirectory() as tmp:
         docs = Path(tmp) / "docs"
         tree(
@@ -838,7 +839,7 @@ def test_notes_examples_and_paths(check):
         assert len(found) == 9, found
 
 
-def test_skill_size():
+def _test_skill_size():
     skill = Path(__file__).resolve().parent.parent / "SKILL.md"
     body = skill.read_text(encoding="utf-8").split("---", 2)[2]
     for eol in ("\n", "\r\n"):
@@ -847,21 +848,26 @@ def test_skill_size():
 
 
 def selftest(check, count, coverage, criteria, main, status, NAMES):
-    test_coverage_labels(coverage)
+    _test_coverage_labels(coverage)
     clean = clean_project()
-    test_decision_index_headings(check, clean)
-    test_decision_numbering(check, clean)
-    test_structural_errors(check, clean)
-    test_checklist_and_status_summary(count, status)
-    test_criterion_ranges(criteria)
+    _test_decision_index_headings(check, clean)
+    _test_decision_numbering(check, clean)
+    _test_structural_errors(check, clean)
+    _test_checklist_and_status_summary(count, status)
+    _test_criterion_ranges(criteria)
 
     expect = cli_expectations(main)
-    test_document_discovery(expect)
-    test_verified_stories(expect)
-    test_feature_coverage_links(check, expect)
-    test_verification_log(expect, criteria)
-    test_cross_feature_status(expect, count, NAMES)
-    test_padded_criterion_ids(expect)
-    test_unicode_and_mixed_width_ranges(expect)
-    test_notes_examples_and_paths(check)
-    test_skill_size()
+    _test_document_discovery(expect)
+    _test_verified_stories(expect)
+    _test_feature_coverage_links(check, expect)
+    _test_verification_log(expect, criteria)
+    _test_cross_feature_status(expect, count, NAMES)
+    _test_padded_criterion_ids(expect)
+    _test_unicode_and_mixed_width_ranges(expect)
+    _test_notes_examples_and_paths(check)
+    _test_skill_size()
+
+
+def test_selftest_cli():
+    checker = Path(__file__).resolve().with_name("check_docs.py")
+    subprocess.run([sys.executable, "-I", "-B", checker, "--selftest"], check=True)
