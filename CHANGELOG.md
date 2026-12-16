@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.11.0 - Unreleased
+## 0.11.0 - 2026-12-15
 
 - `--status` now exits with code 1 when a story marked `verified` or
   `verificada` has a failed, blocked or unreported criterion. Check scripts
