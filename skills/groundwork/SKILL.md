@@ -3,7 +3,7 @@ name: groundwork
 description: "Turns an idea or a feature request into approved, versioned documentation before any code is written, then keeps the implementation tied to that documentation. Use this whenever someone wants to start a new project, add a feature to an existing codebase, plan before coding, write requirements or user stories, pick a methodology, or record an architecture decision. Use it especially when the request is vague enough that writing code immediately would mean guessing, and when someone asks to skip the documentation or wants the code written straight away. Use it whenever the repository already contains a docs/ folder in the format below, including for work that is not documentation at all: fixing a bug, changing configuration, verifying or closing an acceptance criterion, or handing part of the work to another skill and taking it back. Those are the moments the recorded decisions exist to govern, and the moments they are most often bypassed."
 license: Apache-2.0
 metadata:
-  version: 0.11.1
+  version: 0.11.2
 ---
 
 # Groundwork
@@ -74,19 +74,41 @@ Never commit an unexplained change or assume it was deliberate.
    `pass` and the repository's required reviews and other closing conditions
    are met. Keep the story open if any are outstanding.
 
-4. **Restore the environment.** Announce and ask before a check sends a
-   message, calls a webhook, writes real user files, changes system state
-   or otherwise reaches outside the sandbox.
+4. **Plan for cleanup.** Prefer an existing isolated environment where you
+   can observe the criterion. A local database may be shared. Before sending
+   messages, calling webhooks, writing real user files, changing system state
+   or otherwise acting outside isolation, check current permission. Describe
+   the scope, irreversible effects, resources to create and planned removal.
+   Group known permission gaps for the story in one request. Check new
+   effects as they arise and ask only for missing permission. Permission
+   to create doesn't cover removal. Block only the affected checks.
 
-   After observing, delete the test data you created, including real database
-   rows and login accounts. Announce the exact deletions, verify cleanup
-   worked and report it. Delete only items you created this session and
-   recorded by ID, row or account name at creation. Never select by a pattern
-   like `test%` or today's date. If you can't distinguish your data, leave it,
-   explain the ambiguity and hand over the identifying criterion.
+   Record resources that could survive interruption, including processes
+   and servers. Skip isolated fixtures that cannot survive interruption.
+   At creation, save the exact reference (prefer an opaque ID), environment,
+   run or revision and authorized scope in a recoverable, approved private
+   record. Never store secrets. Keep personal data only there and only if
+   indispensable. Keep sensitive details out of versioned documents.
 
-   Without deletion permission, give the user a checked command listing the
-   exact rows at the end of that story. Say what you kept and why.
+   If interrupted before recording, reconstruct only from conclusive evidence
+   of creation. Otherwise leave the resource alone even with permission.
+   Never select by pattern or date, or rely on a port or process ID alone.
+
+   After observation or failure, match each test resource to its creation
+   record. Recheck identity, ownership, dependencies and removal permission.
+   Only clean up what you created this session. Taking over another session's
+   cleanup requires explicit authorization. Leave anything pre-existing,
+   uncertain, reused, changed by others or still needed by others untouched.
+   Use an appropriate channel to tell the user exactly what you'll remove.
+   Remove only eligible resources and verify the result. On cancellation,
+   stop and report pending work if possible. On return, recheck what's
+   pending and who may act.
+
+   Unverified cleanup stays pending. Check the current state before retrying.
+   Report verified restoration, pending or failed cleanup and irreversible
+   effects separately per story. Explain what remains and why. Give cleanup
+   instructions only if needed and the target is certain. Check any command
+   for syntax and exact scope. Never suggest destructive steps when in doubt.
 
 Verify acceptance criteria. Test suite design, framework selection and
 writing automated tests are outside this skill.
@@ -108,9 +130,11 @@ For visual work, offer a throwaway prototype before writing stories.
 Before pausing or delegating, record the next step and revision in `plan.md`.
 State in both the plan and the handoff what actions are authorized, what the
 user reserved and who can approve the rest. Reuse known approvers.
-Include an expiry only if specified.
-Require permission before external effects. Make this explicit even for an
-agent without Groundwork.
+Include an expiry only if specified. Give only a safe reference for pending
+cleanup. A handoff grants no authority. Require prior permission for external
+effects in every assignment. If external effects, recoverable resources or
+cleanup are possible, spell out rule 4 for agents without Groundwork
+(see `references/templates.md`).
 
 From the first handoff, include each criterion's ID, text and threshold,
 the constraints from `03-arquitectura.md` and assignment limits. Another
@@ -214,7 +238,7 @@ the user reserved.
 checks are authorized for the approved work, proceed without another stop.
 Logging progress changes no approval. Ask for missing permission before acting.
 Stop affected work for changes to scope, criteria or architecture that require
-approval. Seek permission before external effects under rule 4. Continue
+approval. Check permission before external effects under rule 4. Continue
 independent work within the existing authorization.
 
 After three consecutive approvals without questions or corrections, say so

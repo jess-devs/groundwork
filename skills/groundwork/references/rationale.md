@@ -112,14 +112,16 @@ it. "Four blocked, all four need read access to the staging database, and they
 close in one turn with it" is the same fact as four scattered rows and the only
 form of it anyone can act on.
 
-Rule 4: which data is yours is a fact that lives in the conversation unless you
-record it, and by cleanup time any pattern that looks like test data also
-matches whatever was there before. Deleting is the one step in this contract
-that cannot be undone, so not deleting what you cannot separate is the same
-answer as `blocked`: what could not be established is not acted on. A cleanup
-list that grows for three stories is a list nobody runs. The command you hand
-over runs with more permission than you had, and an instruction with a syntax
-error is worse than none.
+Rule 4 keeps creation and removal separate. A local database can serve a
+whole team. Someone may have started using a test account since you created
+it, and a different service may now occupy the same port. An opaque ID can
+help the next session find the resource without publishing personal data.
+Permission alone cannot establish which resource the check created or who
+depends on it now. Even a syntactically valid command could remove someone
+else's work.
+
+Reporting what remains at the end of each story makes recovery easier after
+a failure or cancellation. Deleting a test account cannot recall an email.
 
 Writing automated tests is a different concern and belongs to a different
 skill.

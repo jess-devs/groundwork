@@ -248,10 +248,42 @@ What could force this plan to change.
 When work pauses or changes hands, record the story, revision and next step
 under Order. In both Order and the handoff, state the authorized actions,
 what the user reserved and who can approve the rest. Reuse known approvers.
-Include an expiry only if specified. Require permission before external effects
-so agents without Groundwork know the limits. Link to the verification log
-for the observations behind the current status. For each deferred check,
-name what would let it resume and what to do next.
+Include an expiry only if specified. Link to the verification log for the
+observations behind the current status. For each deferred check, name what
+would let it resume and what to do next.
+
+Require prior permission for external effects in every assignment. Give
+only a safe reference for pending cleanup. If external effects, recoverable
+resources or cleanup are possible, include these instructions so the agent
+can work without Groundwork.
+
+> Prefer isolation where you can observe the criterion. Group known
+> permission gaps per story, spelling out scope, irreversible effects,
+> creation and removal separately. Check new effects as they arise and ask
+> only for missing permission. Block only affected checks.
+>
+> Record anything that could survive interruption, including processes and
+> servers. Skip isolated fixtures that cannot survive interruption.
+> At creation, save the exact reference (prefer an opaque ID), environment,
+> run or revision and authorized scope in a recoverable, approved private
+> record. Never store secrets. Keep personal data only there and only if
+> indispensable. Omit sensitive details from versioned documents.
+> After interruption, reconstruct records only from conclusive evidence
+> of creation. Otherwise leave the resource untouched even with permission.
+>
+> After a check or failure, match each resource to its creation record.
+> Never select by pattern or date, or rely on a port or process ID alone.
+> Recheck identity, ownership, dependencies and removal permission. Leave
+> anything pre-existing, shared, reused, changed by others or uncertain
+> alone. Stay within this session's work unless explicitly authorized to
+> take over cleanup.
+> Use an appropriate channel to tell the user exactly what you'll remove
+> before acting. Verify and report what was restored, what remains, what
+> failed and what's irreversible. Unverified cleanup stays pending. Check
+> the current state before retrying. Give cleanup instructions only if needed
+> and safe for the exact target. Check command syntax and scope. Stop on
+> cancellation and report pending work if possible. Recheck pending work
+> and authority on return.
 
 ---
 

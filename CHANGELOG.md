@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.11.2 - 2026-12-19
+
+- Check permission separately for creating and removing test resources.
+  Group known gaps per story. Check new effects as they arise and ask only
+  for missing permission.
+- Privately record resources that could survive an interruption, including
+  processes and servers, at creation. Recheck ownership, dependencies and
+  authority before cleanup, including after a handoff.
+- Report pending or failed cleanup and irreversible effects. Give cleanup
+  instructions only when needed and safe for the exact target.
+
 ## 0.11.1 - 2026-12-16
 
 - `--count` rejects directories and empty paths with code 2. File names
