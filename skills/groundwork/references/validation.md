@@ -168,6 +168,9 @@ of superseded decisions. Run the checker again on the combined tree.
 - [ ] At a pause or transfer, the plan and any handoff specify authorized
       actions, reserved approvals, who can grant them and the need for
       permission before external effects. Include an expiry only if specified.
+      The assignment spells out rule 4 if external effects, recoverable
+      resources or cleanup are possible. Pending cleanup has a safe reference
+      only. Any authority to take over cleanup is explicit.
 - [ ] Assignment section present only if the team is a group.
 
 ## 03-arquitectura.md and decisiones.md
@@ -249,13 +252,31 @@ of superseded decisions. Run the checker again on the combined tree.
       rewritten: it is `blocked`, and the resource is named.
 - [ ] The blocked criteria are gathered into one request naming what would
       unblock them, not left as scattered rows for the user to reassemble.
-- [ ] Test data, rows and accounts created for verification have been deleted,
-      or the exact cleanup command was handed over for this story, checked for
-      syntax before handing it over, not accumulated across stories.
-- [ ] Only data created in this session was deleted, identified by what was
-      recorded when it was created rather than by a pattern that matches it.
-      Anything that could not be told apart from pre-existing data was left in
-      place and named.
+- [ ] Each external effect had prior permission. One request grouped known
+      gaps for creation, removal and irreversible effects per story. New
+      effects were checked without asking again for current permissions.
+      Checks lacking permission stayed blocked.
+- [ ] Each resource that could survive an interruption, including processes
+      and servers, has a recoverable, approved private creation record with
+      its exact reference (prefer an opaque ID), environment, run or revision
+      and authorized scope. Isolated fixtures that cannot survive interruption
+      need no record. No secrets were stored. Only indispensable personal
+      data went into the private record. Versioned documents omit sensitive
+      details. After interruption, only conclusive creation evidence allowed
+      reconstruction. Otherwise the resource stayed untouched even with
+      permission.
+- [ ] Each removal matched that record and stayed within the creating session
+      or an explicitly authorized handoff. Identity, ownership, dependencies
+      and permission were rechecked. The user received advance notice of
+      exact removals over an appropriate channel. Pre-existing, reused,
+      externally changed, needed or uncertain resources stayed untouched.
+- [ ] The story distinguishes verified restoration, pending or failed cleanup
+      and irreversible effects. Unverified cleanup stayed pending. Any retry
+      followed a check of the current state. The story explains what remains
+      and why. Cancellation stopped work and pending items were reported
+      where possible. On return, pending work and authority were rechecked.
+      Any cleanup instructions were needed and safe for the exact target.
+      Any commands were checked for syntax and scope.
 - [ ] Status updated in `historias.md` _and_ in `04-calidad.md`. Both, always.
 - [ ] Any decision taken while implementing is in `decisiones.md`, including
       the small ones: a renamed file the framework forced, a changed shape of a
