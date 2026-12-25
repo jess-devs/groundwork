@@ -1,9 +1,9 @@
 ---
 name: groundwork
-description: "Turns an idea or a feature request into approved, versioned documentation before any code is written, then keeps the implementation tied to that documentation. Use this whenever someone wants to start a new project, add a feature to an existing codebase, plan before coding, write requirements or user stories, pick a methodology, or record an architecture decision. Use it especially when the request is vague enough that writing code immediately would mean guessing, and when someone asks to skip the documentation or wants the code written straight away. Use it whenever the repository already contains a docs/ folder in the format below, including for work that is not documentation at all: fixing a bug, changing configuration, verifying or closing an acceptance criterion, or handing part of the work to another skill and taking it back. Those are the moments the recorded decisions exist to govern, and the moments they are most often bypassed."
+description: "Turns an idea or a feature request into approved, versioned documentation before any code is written, then keeps the implementation tied to that documentation. Use this whenever someone wants to start a new project, add a feature to an existing codebase, plan before coding, write requirements or user stories, pick a methodology, or record an architecture decision. Use it especially when the request is vague enough that writing code immediately would mean guessing, and when someone asks to skip the documentation or wants the code written straight away. Use it whenever a repository has a docs/ folder in the Groundwork format below, even partial, including implementation, bug fixes, configuration, orchestration, review, verifying or closing acceptance criteria, delegation to another skill and taking work back."
 license: Apache-2.0
 metadata:
-  version: 0.11.2
+  version: 0.12.0
 ---
 
 # Groundwork
@@ -24,20 +24,30 @@ English equivalent in `references/templates.md`. Unless specified, new projects
 use English filenames for English documents and Spanish filenames otherwise.
 Keep `features/`, IDs and mode names fixed.
 
-Use the repository instructions file the tools read (`AGENTS.md` by default,
-`CLAUDE.md` or its equivalent where used). Follow its documentation index.
-Throughout this skill, substitute the agreed documentation directory for
-`docs/` in every path, template and command.
+Follow the instructions and index for the paths in scope. Substitute the
+agreed directory for `docs/` in every path, template and command.
+Read-only scope overrides every writing instruction here. Return pending
+text, including new rules, without edits or migration.
 
 ## Execution contract
 
-If work won't fit the deadline, follow **Tight deadlines** in
-`references/interview.md`. Agree on a smaller scope before deferring work.
+If time is short, agree on cuts before deferring work (see **Tight
+deadlines** in `references/interview.md`).
 
-If a file, result or branch changes unexpectedly, investigate before proceeding.
-Check the diff, timing and possible sources (formatter, hook, another session).
-Report the cause with evidence or what you checked and couldn't establish.
-Never commit an unexplained change or assume it was deliberate.
+Investigate unexpected file, result or branch changes before proceeding.
+Check the diff, timing and sources (formatter, hook, other session). Report
+the cause with evidence or what you checked and couldn't establish. Never assume
+intent or commit unexplained changes.
+
+Before relying on an external fact for a decision or delivery, check the
+authoritative source. Record source and time. Treat memory as a lead.
+Recheck on changes or conflicting signals. For branch delivery, compare
+required checks on the target branch with actual CI triggers. Check current
+visibility and effective permissions where relevant.
+If access is missing, mark the fact unconfirmed. Cite conflicting sources.
+Pause only dependent work. Preserve approved decisions. Before syncing, protect
+local work including untracked files. Never assume permission to
+change remote controls.
 
 1. **No code without a story.** Before implementing, read the story and
    criteria from `features/<slug>/historias.md` on disk. If none covers the
@@ -49,9 +59,8 @@ Never commit an unexplained change or assume it was deliberate.
    config flags, placement of new responsibilities, modules and dependencies.
 
 3. **Verify by observation.** Before verifying, reopen the criterion and
-   the repository instructions from disk. Restore any of the three template
-   rules missing there (`references/templates.md`). Give each criterion
-   exactly one result.
+   repository instructions from disk. Restore missing template rules when
+   authorized (see **Repository instructions**). Give each criterion one result.
    - `pass` when observed working. Record what you saw.
    - `fail` when observed failing.
    - `blocked` when unobserved. Name the missing resource and keep the story open.
@@ -72,7 +81,8 @@ Never commit an unexplained change or assume it was deliberate.
 
    Before marking a story verified, check every criterion has a current
    `pass` and the repository's required reviews and other closing conditions
-   are met. Keep the story open if any are outstanding.
+   are met. Otherwise keep it open. Update both `04-calidad.md` and
+   `historias.md` on closure.
 
 4. **Plan for cleanup.** Prefer an existing isolated environment where you
    can observe the criterion. A local database may be shared. Before sending
@@ -127,34 +137,37 @@ For visual work, offer a throwaway prototype before writing stories.
 
 ### When work changes hands
 
-Before pausing or delegating, record the next step and revision in `plan.md`.
-State in both the plan and the handoff what actions are authorized, what the
-user reserved and who can approve the rest. Reuse known approvers.
-Include an expiry only if specified. Give only a safe reference for pending
-cleanup. A handoff grants no authority. Require prior permission for external
-effects in every assignment. If external effects, recoverable resources or
-cleanup are possible, spell out rule 4 for agents without Groundwork
-(see `references/templates.md`).
+Before pausing or delegating, record the next step in `plan.md`; put
+session state in the handoff. There, state the mode (including read-only), approvals,
+permissions and evidence by criterion ID and revision. For decisive external
+facts, give source and time or mark unconfirmed. List gaps, allowed actions,
+user reservations and who can approve the rest. Reuse known approvers.
+Include expiry only if specified.
+Give only safe cleanup references. Handoffs grant no authority. Recheck
+scope on return. Never reuse one-off permission.
 
-From the first handoff, include each criterion's ID, text and threshold,
-the constraints from `03-arquitectura.md` and assignment limits. Another
-skill follows its own process while it leads.
+From the first handoff, give criterion IDs, text and thresholds, limits,
+required reviews and constraints from `03-arquitectura.md`. Require
+permission before external effects. For agents without Groundwork, spell
+out rules, sources and stop conditions, including rule 4 for possible effects,
+recoverable resources or cleanup (`references/templates.md`). Another skill
+uses its own process while leading.
 
 On return, even in a new session:
 
-1. Check what landed. Review evidence per criterion, retain valid observations
-   and reopen only those that lost support. Verify gaps by observation. Update
-   `04-calidad.md` and the story status in `historias.md`.
-2. Record all implementation decisions in `decisiones.md`, including those
-   the other skill or agent made independently.
-3. Report uncovered gaps and offer to write the missing story.
-4. Link its artifacts from the repository instructions with what they
-   govern. Preserve their format.
+1. Check what landed. Retain valid evidence per criterion, even partial.
+   Reopen only unsupported parts. Verify gaps by observation. Update
+   `04-calidad.md` and story status in `historias.md`.
+2. Record all implementation decisions, including delegates' own, in `decisiones.md`.
+3. Report gaps and offer to write missing stories.
+4. Index delegated artifacts and what they govern in repository instructions.
+   Preserve their format.
 
 ## Keep the earlier artifacts true
 
-Update affected artifacts in the same turn. Remove stale text as you edit
-and say what changed.
+Update affected artifacts that turn and report changes. Reconcile summaries
+with current records before handoff. Preserve history, flag stale results
+and remove obsolete requests.
 
 - New scope goes in `01-alcance.md`. Resolve or restate affected open questions.
 - Correct `plan.md` when implementation diverges, even if a decision explains it.
@@ -164,10 +177,10 @@ and say what changed.
 - Record promises of later work in `plan.md` or `01-alcance.md` and name the file.
 - Move dropped scope to out of scope with the date.
 
-Before every commit or PR, after a merge and at session close, read the full diff
-since the last documentation update (`git diff $(git log -1 --format=%h -- docs/)`).
-Commit messages alone can miss changes. Compare every change with its
-criteria, scope and plan. Resolve contradictions and run the checker.
+Before each commit or PR, after merges and at session close, read the full
+diff since the last docs update (`git diff $(git log -1 --format=%h -- docs/)`).
+Compare each change with criteria, scope and plan. Resolve contradictions
+and run the checker.
 
 ## Secrets
 
@@ -184,12 +197,13 @@ report the exposure without repeating it and recommend rotation.
 
 Inspect the workspace. Ask at most one question here.
 
-**Scale.** Judge the work by size, regardless of phrasing. If documentation
-would outweigh the change (a script, one-file utility, throwaway spike,
-typo, rename or well-specified function), explain in one line, offer the
-short path and do the work. If borderline, ask once whether to just build it.
+**Scale.** Judge size by the work. If docs outweigh it (typo, rename,
+small script), explain briefly, offer the short path and do the work.
+Stop here without new phases, interviews or migration. Keep repository
+rules, required stories and checks for side effects. If borderline, ask
+once whether to just build it.
 
-**Mode.** Use workspace evidence. Never infer the mode from the request alone.
+**Mode.** Use workspace evidence, never the request alone.
 
 - Empty or nearly empty workspace → `new-project`, Phase 1.
 - Existing code with Groundwork documents, even partial ones → `new-feature`.
@@ -209,45 +223,44 @@ is missing. Reuse existing documents. Report duplicate names before editing.
 
 Before asking about the feature:
 
-1. Read existing Groundwork documents, starting with context, architecture
-   and feature decisions.
-   Follow settled decisions. Report conflicts with code before editing a decision.
-2. Read the code. Summarize purpose, layers and conventions in three sentences.
-3. In `new-feature`, ask only about relevant gaps or conflicts. Skip
-   reconfirmation of the summary. In `adopt`, invite corrections and offer
-   to reconstruct 00–04. Flag every inference and wait for the user's review
-   before feature work.
+1. Read Groundwork docs starting with context, architecture and feature
+   decisions. Respect decisions. Report code conflicts before changing them.
+2. Read code and relevant sources (contribution guide, glossary, CI).
+   Identify conventions, terms and standards by task risk and scope.
+   Cite sources and respect local exceptions. Distinguish observed patterns
+   from obligations. Attribute proposals, cite their basis and await approval.
+   Never infer policy from language or compliance from citation.
+   Summarize purpose, layers and conventions in three sentences.
+3. In `new-feature`, ask only about relevant gaps or conflicts. In `adopt`,
+   invite corrections and offer to reconstruct 00–04. Flag inferences and
+   await user review before feature work.
 
-With partial documents, preserve current approvals and explicit skips.
-A missing file alone proves neither. Resume at the earliest unresolved
-dependency for this task and rebuild only what it needs. For example,
-settle which fields an export may disclose before implementing it.
-Label every inference in reconstructed documents and wait for the user's
-review before work that relies on them.
+Preserve approvals and explicit skips. Missing files prove neither.
+Resume at the first unresolved dependency. Reconstruct only what's needed,
+label inferences and await user review before relying on them.
 
 ## The gate
 
-At each document phase, present the artifact, explain the next phase and stop
-for explicit approval. Never chain document phases in one response unless
-the user agreed to combine them. Silence, emoji, unrelated questions and
-permission to implement, open a PR or deliver do not approve documents.
-A passing check establishes only what was observed. Respect any review
-the user reserved.
+Present each phase's documents, explain what's next and await explicit
+approval. Combine phases only by agreement. Silence, emoji, unrelated
+questions and permission to implement, open a PR or deliver don't approve
+documents. Passing checks establish only what was observed. Honor reserved
+reviews. Map each reply to all decisions it addresses. Ask only about
+unresolved points.
 
-**Implementation to verification (5 → 6).** If both implementation and local
-checks are authorized for the approved work, proceed without another stop.
-Logging progress changes no approval. Ask for missing permission before acting.
-Stop affected work for changes to scope, criteria or architecture that require
-approval. Check permission before external effects under rule 4. Continue
-independent work within the existing authorization.
+**Implementation to verification (5 → 6).** Proceed directly when both
+implementation and local checks are authorized for approved work. Logging
+changes no approvals. Ask before unauthorized actions (see rule 4).
+Pause affected work for scope, criteria or architecture changes needing
+approval. Continue independent authorized work.
 
 After three consecutive approvals without questions or corrections, say so
-and offer to combine remaining stops (1 with 2, 3 with 4). Keep both sets
-of artifacts and one approval per pair. Never combine silently.
+and offer to pair remaining stops (1 with 2, 3 with 4). Keep both sets of
+artifacts and one approval per agreed pair.
 
-Update document status on disk in the approval turn. If the user approves
-through PR merges, ask once whether merges approve the included documents.
-Record and apply their answer in `00-contexto.md`.
+Update status on disk that turn. If the user approves via PR merges, ask
+once whether merges approve included documents. Record and follow their
+answer in `00-contexto.md`.
 
 Even with delegated decisions ("decide yourself", unattended work), write
 stories and criteria before coding. Collect decisions awaiting the user
@@ -262,50 +275,46 @@ the repository instructions with the first artifact.
 
 ## Phases
 
-Read `references/interview.md` before Phase 1, 3 or 4 and
-`references/templates.md` before writing any artifact.
+Read `references/interview.md` before Phases 1, 3 and 4 and
+`references/templates.md` before writing artifacts.
 
-1. **Context and scope.** Interview about the problem, users, constraints
-   and boundaries. Use `references/methodology.md` to choose and justify the
-   methodology. Write `00-contexto.md` and `01-alcance.md`.
+1. **Context and scope.** Interview about problem, users, constraints and
+   boundaries. Choose and justify a methodology via `references/methodology.md`.
+   Write `00-contexto.md` and `01-alcance.md`.
 2. **Requirements.** Derive functional and non-functional requirements from
    scope in `02-requisitos.md`. Trace each non-functional requirement to a
-   stated user constraint. Only ask for a missing threshold if needed to
-   verify that constraint. Never invent targets.
-3. **Feature definition.** Slice the work, define requirements and stories
-   with verifiable criteria, and order them in `features/<slug>/requisitos.md`,
-   `historias.md` and `plan.md`.
-4. **Architecture.** Only after requirements approval, decide structure,
-   boundaries and dependencies. Document alternatives and consequences in
+   stated user constraint. Ask only for thresholds needed to verify it.
+   Never invent targets.
+3. **Feature.** Slice and order requirements and stories with verifiable
+   criteria in `features/<slug>/requisitos.md`, `historias.md` and `plan.md`.
+4. **Architecture.** After requirements approval, decide structure, boundaries
+   and dependencies. Record alternatives and consequences in
    `03-arquitectura.md` and `features/<slug>/decisiones.md`.
 5. **Implementation.** Follow the execution contract.
-6. **Verification.** Check each criterion against what was built. Record
-   results in `04-calidad.md`.
+6. **Verification.** Check each criterion against the implementation.
+   Record results in `04-calidad.md`.
 
 ### How to slice a feature
 
-Group stories that serve one user role and can be finished and verified
-together. Split by role and coherent flow, never technical layer. Split if in
-doubt, above about six stories or across two roles. Name the benefit
-(`solicitud-de-reserva`). Keep release numbers out of the name.
+Group stories by role and flow, never layer. Keep only stories you can
+finish and verify together. Split across roles, above about six stories
+or when unsure. Name the benefit (`solicitud-de-reserva`), omit versions.
 
-Propose and justify each cut before writing artifacts. Stop for approval.
-Fully document only the first slice. Name the others for later.
+Justify each proposed cut and await approval before writing. Fully document
+only the first slice. Name the rest for later.
 
 ## The validation report
 
-Resolve `scripts/check_docs.py` from the directory of the loaded `SKILL.md`,
-regardless of the project location. If missing, report the expected path.
-Run it from the project root before presenting any artifact.
+Locate `scripts/check_docs.py` relative to the loaded `SKILL.md`. If missing,
+report the expected path. Before presenting artifacts, run from project root:
 
 ```sh
 python "<skill directory>/scripts/check_docs.py" docs/
 ```
 
-Then apply `references/validation.md`. Check observability and requirement
-sources by hand. Fix failures before presenting. Use the same script with
-`--status docs/` to review story closure and answer questions about remaining
-work. Resolve any reported contradictions.
+Apply `references/validation.md`. Check observability and requirement
+sources manually. Fix failures before presenting. Use `--status docs/` for
+story closure and remaining work. Resolve reported contradictions.
 
 Omit the report in simulations. End artifact presentations and story closures with one
 line outside the artifact in the working language. Use numbers only after
@@ -321,9 +330,6 @@ M and K count only identifiable fixed and open checklist items respectively,
 never blocked criteria. Name each item unless the count is zero. Report
 findings separately.
 
-Closing a story updates both `04-calidad.md` and
-`historias.md`.
-
 ## The artifact contract
 
 Version self-contained documents with the code. Keep supplied material intact
@@ -334,11 +340,13 @@ requirements back to `02-requisitos.md` for approval.
 
 ### Repository instructions
 
-Update the same file with the first artifacts and whenever pointers change.
-Name the file you used. Add the documentation index and the three template
-rules once, preserving existing content and order. Create `AGENTS.md` only
-if there is no equivalent. Add each repository rule the user states
-("always", "never") to House rules that same turn.
+With the first artifacts and during authorized instruction maintenance,
+use `AGENTS.md` as the common source. Follow **Repository instructions** in
+`references/templates.md`. Preserve local scope and client rules.
+Move existing content only with authorization, which a reorganization
+request may already grant. Name files used.
+Add Groundwork's index and three rules once and keep pointers current.
+Add each user-stated repository rule to House rules that turn.
 
 ## Anti-patterns
 

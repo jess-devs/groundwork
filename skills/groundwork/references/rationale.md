@@ -39,6 +39,16 @@ proposal. Do not re-argue a settled choice because you would have chosen
 differently. That is different from correcting a document that no longer
 describes reality.
 
+An approved delivery path can still be unusable. A required check may never
+run for the target branch. A local policy file may differ from the active
+server settings. Recording where and when a fact was checked lets the next
+person revisit a changed premise while keeping the decision intact.
+
+Two projects using the same language can have different rules for adding a
+dependency. A project's contribution guide may also distinguish product
+terms from tool names. Following those sources keeps an exception local
+and makes a proposed standard traceable to the risk it addresses.
+
 ## The gate
 
 An approval that is always granted carries no information. `methodology.md`
@@ -91,10 +101,12 @@ elsewhere, and an index missing entries is worse than no index.
 
 ## Repository instructions
 
-The file tools already read (`AGENTS.md`, `CLAUDE.md` or its equivalent)
-often holds build commands and house conventions. Keeping the three rules
-there preserves that context and reaches agents that never load Groundwork.
-A second file risks leaving those agents with conflicting instructions.
+Keeping the index and three rules in root `AGENTS.md` gives people and
+agents a shared reference even without Groundwork. A project `CLAUDE.md`
+can import it while retaining instructions specific to Claude. Copying a
+local rule to the root changes who must follow it. Overrides and imports
+also affect which rules reach a client, so inspecting files alone cannot
+confirm what a fresh session receives.
 
 ## Execution contract
 
@@ -127,6 +139,11 @@ Writing automated tests is a different concern and belongs to a different
 skill.
 
 ## Delegation
+
+One reply can approve a design, authorize one delivery and confirm only
+the error message in a two-part check. The next person still needs to know
+whether the list stayed unchanged. Recording each answer against its own
+item prevents both repeated questions and premature closure.
 
 While another skill drives, the work still gets done, no criterion gets
 verified, and the decisions taken along the way are never written down. The

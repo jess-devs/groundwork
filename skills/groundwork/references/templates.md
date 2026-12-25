@@ -95,8 +95,9 @@ Consequences: <what this commits the project to>
 
 ## Glossary
 
-Domain terms and their agreed meaning. Prevents the same thing being called
-three different names later.
+Define new domain terms here. Link to the relevant product or technical
+glossaries and set an order of precedence among them only when the project
+requires it.
 ```
 
 The methodology block is load-bearing. Without the reason recorded, every later
@@ -155,6 +156,10 @@ Source: <the stated constraint this derives from>
 A non-functional requirement without a measurable threshold and a traceable
 source is filler. Ask for the number instead of choosing one.
 
+For a proposed standard or threshold, cite its source and the risk it addresses.
+Wait for approval before adopting it. Record who suggested it and who approved
+it. A citation alone establishes no compliance.
+
 A document the user supplied as binding (a challenge statement, a contract, a
 client brief, a regulation) counts as something the user stated. A requirement
 taken from it cites the file in `docs/referencias/` as its source and is not
@@ -182,6 +187,13 @@ Each requirement becomes one or more stories. List the requirement IDs under
 the story heading on a `Covers:` line (`Cubre:` in Spanish). Start each
 criterion list item with its ID, after the checkbox if it has one. Put
 cross-references in the description.
+
+Before assigning new requirement, story or decision IDs, check the target
+branch's latest state and other active branches or worktrees, and take the
+next free number. After a merge, search for duplicate IDs before committing.
+Renumber only your own unpublished items and update every reference,
+including code comments. If both items are published, report the collision
+instead of renumbering.
 
 ```markdown
 # User stories
@@ -245,12 +257,32 @@ Group: who takes what, and which stories can proceed in parallel.
 What could force this plan to change.
 ```
 
-When work pauses or changes hands, record the story, revision and next step
-under Order. In both Order and the handoff, state the authorized actions,
-what the user reserved and who can approve the rest. Reuse known approvers.
-Include an expiry only if specified. Link to the verification log for the
-observations behind the current status. For each deferred check, name what
-would let it resume and what to do next.
+When work pauses or changes hands, give the story, revision, next step and
+working mode in the handoff. Keep `plan.md` to the feature's durable next
+step and Order, updated when allowed. Put session state (uncommitted work,
+the current window, one-off permissions) only in the handoff or a note the
+next agent can read, and say which clients can read it. For read-only work,
+report without editing. Keep the facts below distinct.
+
+- Which decisions are approved, which are pending and what rules apply.
+  Give the rule, its scope and source, including architecture constraints
+  and shared rules still awaiting transfer. Name required reviews and when
+  to stop if a rule cannot be met.
+- Which actions are authorized for this task, what the user reserved and
+  who can approve the rest. Reuse known approvers. Include an expiry only
+  if specified. A handoff grants no permission.
+- What was observed and what remains open by criterion ID and revision.
+  Link to the verification log. For each deferred check, name what would
+  unblock it and the next step. For decisive external facts, give the
+  source and time checked or mark them unconfirmed. Flag conflicts and
+  identify who can resolve them.
+
+Apply each part of a reply to the item it answers. Ask only about remaining
+gaps. In every assignment include the criterion IDs, text and thresholds.
+Cite only sources the recipient can open at the stated revision; otherwise
+include the text.
+Tell the recipient to report decisions, changes and observations by revision,
+including any checks they could not perform.
 
 Require prior permission for external effects in every assignment. Give
 only a safe reference for pending cleanup. If external effects, recoverable
@@ -302,7 +334,11 @@ What each module owns, and what it is not allowed to know about.
 
 ## Conventions
 
-Naming, layering, error handling, where business logic lives.
+Link to the repository rules and engineering glossary that govern this
+change. Record relevant conventions (naming, layering, error handling),
+their scope and any approved exceptions.
+Distinguish observed practice from requirements. Explain which risks make
+a standard relevant and link to the applicable requirements and evidence.
 
 ## Decisions
 
@@ -395,6 +431,13 @@ example, if two sessions sold the same item, a lower stock count alone
 cannot tell you which sale succeeded. Look for a receipt or repeat the
 check with isolated stock.
 
+On rechecking a compound criterion, identify the conditions observed again.
+For example, a user may confirm the error message alone. Check that the
+list stayed unchanged too, or explain why earlier evidence for that part
+still holds on this revision. Keep any unverified part blocked and preserve
+the earlier observations. Split independently checkable parts into criteria
+through the usual approval process.
+
 Append observations and reopenings in order and keep earlier rows. The last
 valid row for each identifiable criterion determines its current result. For
 grouped rows, list the story IDs in the first cell and the criterion IDs in the
@@ -406,11 +449,43 @@ features reuse an ID, check the evidence to identify the feature the row covers.
 
 ## Repository instructions
 
-Use the file the repository's tools read (`AGENTS.md`, `CLAUDE.md` or an
-equivalent). If none exists, create `AGENTS.md` at the repository root.
-Name the file you used. With the first artifacts, add the documentation
-index and all three rules below. Preserve the existing text and order.
-Update these sections in place without duplicating rules or files.
+Use root `AGENTS.md` for shared instructions. Set it up with the first
+artifacts once the documentation directory is agreed, or when authorized
+to maintain instructions. During read-only work, report gaps without edits.
+
+1. Read the applicable instructions, overrides and imports for each affected
+   directory. Identify what each client loads and where each rule applies.
+   Leave tool-specific, nested, personal and private rules in their scope.
+   Never replace a symlink or write through one. Edit its target only if
+   that is already the shared source; otherwise report and propose the text.
+   For generated files, use the authorized source or generator or report the
+   gap. If project policy bars the change, scope is unclear or rules
+   conflict, show the relevant sources and ask the owner to resolve the
+   affected part before moving or adding to it. Stop and report unresolved
+   merge markers.
+2. Create root `AGENTS.md` if missing. Keep one copy of Groundwork's index
+   and three rules there, moving or updating them as needed. Only that index
+   and those rules are Groundwork's; House rules are user content.
+   Reorganize existing user content only when the assignment or prior
+   approval covers it. In that case, move shared project rules from a lone
+   `CLAUDE.md` or reconcile shared content if both files exist. Otherwise
+   leave existing user content in place, point to pending shared rules and
+   propose the move for review. Preserve wording, order, link destinations
+   and effective scope. Keep other clients' entry points working.
+3. In an existing project `CLAUDE.md` at the root or in `.claude/` (never a
+   nested one), keep Claude-specific instructions and import the common file
+   once, relative to the importing file. Use `@AGENTS.md` at the root or
+   `@../AGENTS.md` in `.claude/CLAUDE.md`. Reuse effective imports. Trace
+   the whole chain to avoid duplicates and cycles. If an import would create
+   a cycle, skip it and propose a fix. Do not create a Claude file just for
+   this import.
+4. Recheck files before writing. Reconcile concurrent edits first. Review
+   the changes together, name the files used and check that repeating the
+   migration would leave them unchanged. When loading paths change, test
+   the shared rule, index and local scope in fresh sessions at the root and
+   in affected subdirectories if the clients and permission are available.
+   Report any untested client or scope.
+
 For a directory other than `docs/`, use Markdown links or prefix directory
 paths in the root instructions with `./` (e.g. `./groundwork-docs/features/`).
 
@@ -433,10 +508,14 @@ changing code.
 
 ## Rules
 
-- No code without a story in `features/<slug>/historias.md`.
-- Any decision someone could later want to reverse goes in `decisiones.md`.
-- A criterion is verified by observation. What could not be observed is recorded
-  as blocked, not as passed.
+- No code without an approved story in `features/<slug>/historias.md`.
+  Read it and its criteria first. Check applicable rules and permission
+  for the action.
+- Record decisions someone may want to reverse in decisiones.md. Preserve
+  who proposed each choice and who approved it.
+- Verify each criterion by observation. Log evidence in 04-calidad.md,
+  retain observations that still apply and mark missing ones blocked.
+  Keep the story open until all criteria pass and required reviews are complete.
 
 ## House rules
 
@@ -450,9 +529,9 @@ changing code.
 ```
 
 House rules hold what the user said must always or never happen in this
-repository (commits, branches, authorship, tools), added in the turn they say
-it. A rule kept only in the conversation or in an agent's memory is gone at the
-next compaction or the next tool. Keep the section only if it has rules.
+repository (commits, branches, authorship, tools). Add them in the turn they
+are given when authorized. Put one-time permissions only in the handoff,
+never in `plan.md` or here. Omit this section if empty.
 
 Keep the last table only if another skill or tool wrote artifacts of its own.
 Every row must point at a file that exists; an entry point with a broken pointer

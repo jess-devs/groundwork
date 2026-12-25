@@ -1,13 +1,13 @@
 # Validation
 
-Run the relevant checklist before presenting an artifact. Fix what fails, then
-present. If something cannot be fixed without information you do not have, mark
-the line as an open question rather than filling the gap with a guess.
+Run the relevant checklist before presenting an artifact. Fix what you are
+authorized to fix. In read-only work report gaps without edits. Leave missing
+information as an open question.
 
 Resolve `scripts/check_docs.py` relative to the loaded `SKILL.md`. Run it
 from the project root against the agreed documentation directory. Report
-the expected path if missing. Fix issues marked `[checker]` and review
-the remaining items by hand.
+the expected path if missing. Review issues marked `[checker]` alongside
+the remaining items, which require manual review.
 
 Follow the report format in `SKILL.md` outside the artifact. Skip reports
 in simulations. Use numbers only after `--count <file>` returns the total
@@ -87,11 +87,15 @@ in each affected file and index each occurrence by ID and path. Keep the
 existing IDs. For an accidental collision, give the new decision an unused
 global ID and update its references and index entry. Preserve the history
 of superseded decisions. Run the checker again on the combined tree.
+After any merge, also search stories and requirements for duplicate IDs;
+the checker does not compare them across features.
 
 ## Before opening any phase
 
-- [ ] The change is big enough that documenting it is worth less than the
-      documentation. If not, say so, offer the short path, and stop here.
+- [ ] Does the change warrant new documentation? For a typo or another
+      small change that needs none, take the short path. Skip new phases,
+      interviews and instruction migration. Follow local rules and stay
+      within the authorized scope.
 
 ## Every artifact
 
@@ -117,7 +121,8 @@ of superseded decisions. Run the checker again on the combined tree.
 - [ ] The methodology has a name, a reason and a consequences line.
 - [ ] The reason references specific factors of this project, not general
       properties of the framework.
-- [ ] Glossary terms are used consistently in every other artifact.
+- [ ] Terms match the applicable product or technical glossary. Link to
+      existing definitions and keep usage consistent across artifacts.
 
 ## 01-alcance.md
 
@@ -165,12 +170,22 @@ of superseded decisions. Run the checker again on the combined tree.
 
 - [ ] The order is justified, not alphabetical or arbitrary.
 - [ ] Dependencies between stories are stated.
-- [ ] At a pause or transfer, the plan and any handoff specify authorized
+- [ ] At a pause or transfer, the plan keeps only the durable next step and
+      order; session state goes in the handoff. The handoff specifies authorized
       actions, reserved approvals, who can grant them and the need for
       permission before external effects. Include an expiry only if specified.
       The assignment spells out rule 4 if external effects, recoverable
       resources or cleanup are possible. Pending cleanup has a safe reference
       only. Any authority to take over cleanup is explicit.
+- [ ] A recipient without Groundwork gets the mode, revision, next step,
+      applicable rules with sources and scope, required reviews and stop
+      conditions. Include each criterion's ID, text, threshold and current
+      evidence or gap. Identify decisive external facts by source and time
+      checked or mark them unconfirmed. Cited sources are readable by the
+      recipient at that revision, or their text is included.
+- [ ] Each part of a reply is applied to the right decision, permission or
+      observation. No one-time grant carries into a new task. Ask only for
+      unresolved items.
 - [ ] Assignment section present only if the team is a group.
 
 ## 03-arquitectura.md and decisiones.md
@@ -184,8 +199,12 @@ of superseded decisions. Run the checker again on the combined tree.
       only benefits was not analysed.
 - [ ] No decision contradicts an active decision elsewhere. If it does, the
       older one is marked superseded.
-- [ ] Conventions stated here match what the existing code actually does, or the
-      divergence is recorded as a decision.
+- [ ] Conventions link to applicable sources. Compare them with the code,
+      record deviations as decisions and keep exceptions within their
+      approved scope. Language and common practice alone establish no obligation.
+- [ ] A proposed standard addresses a concrete risk. Preserve the source,
+      proposer and approval status. Check any claim of compliance against
+      evidence for the stated scope.
 
 ## 04-calidad.md
 
@@ -200,6 +219,18 @@ of superseded decisions. Run the checker again on the combined tree.
 - [ ] Its acceptance criteria have been read in this session.
 - [ ] Any new structural element has a decision recorded.
 
+### Before a decision or delivery
+
+- [ ] Verify only the external facts the action depends on. Record the
+      authoritative source and time checked, or mark the fact unconfirmed
+      if access is missing. Recheck after changes or conflicting reports.
+- [ ] For delivery, compare the required path with effective visibility,
+      permissions, source and target branches, event filters and required
+      check names. If a PR to `develop` needs a check that runs only for
+      `main`, cite both sources, name the missing check and identify who
+      can resolve the conflict. Pause only affected work. A clean structural
+      report grants no exception or authority to change remote policy.
+
 ## After any phase or story that changed reality
 
 - [ ] Scope discovered later is in `01-alcance.md`, and the open questions it
@@ -207,10 +238,13 @@ of superseded decisions. Run the checker again on the combined tree.
 - [ ] `plan.md` matches the order and dependencies actually followed.
 - [ ] [checker] The decision index in `03-arquitectura.md` lists every decision
       recorded.
-- [ ] The repository instructions (`AGENTS.md`, `CLAUDE.md` or equivalent)
-      contain all three template rules and point to existing files.
-- [ ] Existing content and order are intact. No duplicate rules or second
-      instructions file were added.
+- [ ] Root `AGENTS.md` holds the three rules and current index with working
+      links, or an unresolved migration is reported. Existing project
+      `CLAUDE.md` imports it once without cycles.
+- [ ] Review the [migration](templates.md#repository-instructions) for
+      preserved scope, client rules, links, order and concurrent edits.
+      Repeating it changes nothing. Distinguish tested client behavior
+      from file inspection.
 - [ ] No two artifacts contradict each other.
 - [ ] Each piece of content is in the artifact that owns it: criteria and
       results in `04-calidad.md`, decisions in `decisiones.md`, order in
@@ -278,6 +312,11 @@ of superseded decisions. Run the checker again on the combined tree.
       Any cleanup instructions were needed and safe for the exact target.
       Any commands were checked for syntax and scope.
 - [ ] Status updated in `historias.md` _and_ in `04-calidad.md`. Both, always.
+- [ ] For each reopened criterion, check every condition against the
+      revision. Attribute new observations precisely and justify reuse of
+      earlier evidence. Keep uncovered parts blocked. Reconcile story and
+      plan summaries with the latest valid log entries and approvals.
+      Retain history and remove obsolete requests from current summaries.
 - [ ] Any decision taken while implementing is in `decisiones.md`, including
       the small ones: a renamed file the framework forced, a changed shape of a
       shared type, a new config flag.

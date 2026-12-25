@@ -264,7 +264,12 @@ def _test_count_paths(expect):
             output = expect(2, "plan.md", "--count", path)
             assert "N =" not in output and "Traceback" not in output, output
         expect(2, "plan.md", "--count")
-        expect(0, "N = 12", "--count", Path(tmp) / "features/search/plan.md")
+        expect(
+            0,
+            "N = 14: Every artifact (8) + features/*/plan.md (6)",
+            "--count",
+            Path(tmp) / "features/search/plan.md",
+        )
         expect(0, "N = 8", "--count", Path(tmp) / "notes.md")
         for name in ("historias.md", "stories.md"):
             expect(0, "N = 15", "--count", Path(tmp) / "features/search" / name)
