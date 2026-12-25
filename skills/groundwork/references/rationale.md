@@ -101,7 +101,7 @@ elsewhere, and an index missing entries is worse than no index.
 
 ## Repository instructions
 
-Keeping the index and three rules in root `AGENTS.md` gives people and
+Keeping the index and rules in root `AGENTS.md` gives people and
 agents a shared reference even without Groundwork. A project `CLAUDE.md`
 can import it while retaining instructions specific to Claude. Copying a
 local rule to the root changes who must follow it. Overrides and imports
