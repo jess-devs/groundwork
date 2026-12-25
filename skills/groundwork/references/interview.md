@@ -6,8 +6,8 @@ fastest way to make the process feel like paperwork.
 
 ## How to ask
 
-Ask in small batches, three to five questions at a time, grouped by theme. A
-wall of twenty questions gets a wall of thin answers.
+Use these prompts selectively. Skip the interview for trivial changes.
+Group related questions in small batches of up to five.
 
 **One question, one rule.** Never join two rules in a single question, even when
 they share a shape. "Is there a minimum notice for booking or for cancelling?"
@@ -32,6 +32,23 @@ agreed criteria, reviews and approvals for the remaining work. If a request
 to pause could interrupt unrelated checks, clarify which checks to pause.
 Record the next step and what would let each deferred check resume in the
 plan and verification log.
+
+## When a rule could change the work
+
+Start with the concrete risk and the sources for the affected path.
+Check the contribution guide, decisions, glossary or configuration as
+relevant. Follow the project's terminology and exceptions within their
+stated scope. A recurring practice alone grants no permission.
+
+If a gap affects a decision, ask only what remains open. Who will rely on
+the result? What failure matters to them? Who can settle a conflict?
+For example, if a customer requires an audit, ask which standard and
+edition govern the deliverable if the agreement leaves that unclear.
+
+Suggest a rule only with a source and a reason it fits this risk. Identify
+it as your proposal and wait for approval before treating it as binding.
+Record its origin even after approval. Citing a standard alone establishes
+no compliance. If the source is unavailable, flag what remains unconfirmed.
 
 ## Phase 1: new project
 
@@ -104,9 +121,16 @@ Ask only what the code and the requirements cannot answer:
 
 ## Recording the answers
 
+Map a reply to each decision it clearly addresses, including corrections.
+If the user approves a design and reserves deployment, record both.
+Leave ambiguous items open and ask only where the answer matters.
+Before applying a blanket approval ("approve everything"), list for the
+user what it covers. Exclude items another person proposed or anyone marked
+for discussion unless the reply names them, and keep their author.
+
 Distinguish what the user stated from what they picked off a list you wrote.
 Both are valid inputs, but only the first is a constraint of theirs; the second
-is your proposal that they did not reject. Write it as such, "chose among the
+is your proposal that they selected. Write it as such, "chose among the
 alternatives offered", so that a reader months later does not mistake a default
 for a requirement.
 

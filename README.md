@@ -78,9 +78,11 @@ without installing the skill.
 
 Three rules govern the code once the documents exist:
 
-1. No code without a story.
-2. Record any decision someone could later want to reverse.
-3. Verify by observation. What could not be observed is `blocked`, not passed.
+1. No code without an approved story. Read it and its criteria first.
+   Check which rules apply and what you're allowed to do.
+2. Record decisions someone might reverse, who proposed them and who approved them.
+3. Verify by observation on the current revision. Keep missing observations
+   `blocked` and the story open until all criteria pass and reviews are complete.
 
 A change smaller than its documentation skips the process.
 
@@ -92,6 +94,32 @@ With partial documentation, Groundwork keeps prior approvals and recovers
 only what the task needs. If you authorized implementation and local checks
 for the same approved work, it proceeds from one to the other without asking
 again. You still decide whether to approve documents or change scope.
+
+### Sharing rules across tools
+
+Groundwork puts the index and three rules in the root `AGENTS.md` with the
+first documents or when you authorize instruction updates. An existing
+project `CLAUDE.md` imports the shared file once and keeps its own instructions.
+Moving existing rules requires permission. Personal, tool-specific and
+subdirectory rules keep their original scope. In a read-only review, you get
+proposed text without file changes. See the [migration steps](skills/groundwork/references/templates.md#repository-instructions).
+
+The agent checks project sources for terms, conventions and standards relevant
+to the work. It cites the basis for suggestions and waits for approval.
+Citing a standard alone says nothing about compliance.
+
+### Decisions and handoffs
+
+When a decision depends on an external fact, the agent records the source
+and time of the check. It checks again if conditions change or sources
+disagree. Before delivery it compares the target branch's required checks
+with what triggers CI. If it can't confirm relevant permissions or repository
+visibility, it flags the gap and pauses only work that depends on it.
+
+Each handoff separates what you approved, what the next person may do and
+what someone observed. Suppose adding an invalid item should show an error
+and leave a list unchanged. If you only saw the error, the agent records
+your observation and keeps the list check open until it has evidence.
 
 ### The checker
 
@@ -135,8 +163,9 @@ status records and contradictory closures return code 1. If the status report
 lists errors, review the flagged rows before relying on the totals. A missing
 directory or a file read error returns code 2.
 
-Review each criterion for observable behavior and check that the evidence
-supports the result. See the [Markdown conventions in the validation guide](skills/groundwork/references/validation.md).
+The checker can't tell whether evidence still holds, which instructions a
+client loaded or whether CI will run. Review those separately. See the
+[Markdown conventions in the validation guide](skills/groundwork/references/validation.md).
 
 ## When to use it
 
@@ -166,12 +195,12 @@ stay fixed.
 
 ## Limitations
 
-- **The skill can't load on repository state.** An agent picks skills from the
-  words of a request, so "the app won't start" never loads it. The three rules
-  also go in the instructions file your tools read (`AGENTS.md`, `CLAUDE.md`
-  or an equivalent).
-- **Handing work to another skill doesn't carry the criteria.** Two rewordings
-  didn't change that.
+- **Tools load different instructions.** A request like "the app won't start"
+  may never load the skill. Check shared and local rules in fresh sessions
+  of each client at the root and in affected subdirectories. Groundwork
+  reports which checks it lacked access or permission to run.
+- **A handoff can lose criteria.** Check the recipient got the IDs, wording
+  and thresholds. A handoff grants no permission.
 - **After a long session the skill can drop out of context entirely.** Keeping
   `SKILL.md` under the size that survives compaction helps only when it is
   re-loaded at all.

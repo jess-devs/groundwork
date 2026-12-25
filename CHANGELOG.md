@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.12.0 - 2026-12-25
+
+- Keep shared rules and the documentation index in root `AGENTS.md`. Import
+  it once from an existing project `CLAUDE.md`. Preserve local instructions
+  and move existing content only when authorized. Leave files untouched
+  during read-only work.
+- Check external facts that affect decisions or delivery. Record the source
+  and time, compare target branch requirements with CI triggers and flag
+  anything unconfirmed. Changing remote protections needs permission.
+- Look up relevant project terms, conventions and standards. Cite the basis
+  for proposals and wait for approval. A citation alone can't prove compliance.
+- Separate approvals, permissions and observations in handoffs. Keep only
+  the durable next step and order in `plan.md`; session state goes in the
+  handoff. Cite only sources the recipient can open.
+- Apply each answer to the item it covers. List what a blanket approval
+  covers and exclude work another person proposed or marked for discussion.
+  Keep valid partial evidence and reopen only the parts that lost support.
+- Check the target branch and active worktrees before assigning IDs. Search
+  for duplicates after merges and renumber only your own unpublished items.
+
 ## 0.11.2 - 2026-12-19
 
 - Check permission separately for creating and removing test resources.
