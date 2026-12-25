@@ -1,15 +1,15 @@
 ---
 name: groundwork
-description: "Turns an idea or a feature request into approved, versioned documentation before any code is written, then keeps the implementation tied to that documentation. Use this whenever someone wants to start a new project, add a feature to an existing codebase, plan before coding, write requirements or user stories, pick a methodology, or record an architecture decision. Use it especially when the request is vague enough that writing code immediately would mean guessing, and when someone asks to skip the documentation or wants the code written straight away. Use it whenever a repository has a docs/ folder in the Groundwork format below, even partial, including implementation, bug fixes, configuration, orchestration, review, verifying or closing acceptance criteria, delegation to another skill and taking work back."
+description: "Turns an idea or a feature request into approved, versioned documentation before any code is written, then keeps the implementation tied to that documentation. Use this whenever someone wants to start a new project, add a feature to an existing codebase, plan before coding, write requirements or user stories, pick a methodology, or record an architecture decision. Use it especially when the request is vague enough that writing code immediately would mean guessing, and when someone asks to skip the documentation or wants the code written straight away. Use it whenever a repository has a docs/ folder in the Groundwork format below, even partial, including implementation, bug fixes, configuration, editing agent instruction files such as AGENTS.md or CLAUDE.md, orchestration, review, verifying or closing acceptance criteria, delegation to another skill and taking work back."
 license: Apache-2.0
 metadata:
-  version: 0.13.0
+  version: 0.13.1
 ---
 
 # Groundwork
 
 Record requirements and decisions in `docs/` before implementation and follow
-them throughout the session. See `references/rationale.md` for the reasons.
+them throughout the session.
 
 **This file ends with "Reference files". If compaction cut it short, reread
 it from disk before the next change.**
@@ -31,8 +31,8 @@ text, including new rules, without edits or migration.
 
 ## Execution contract
 
-If time is short, agree on cuts before deferring work (see **Tight
-deadlines** in `references/interview.md`).
+If time is short, agree on cuts first (**Tight deadlines** in
+`references/interview.md`).
 
 Investigate unexpected file, result or branch changes before proceeding.
 Check the diff, timing and sources (formatter, hook, other session). Report
@@ -66,15 +66,15 @@ change remote controls.
    - `blocked` when unobserved. Name the missing resource and keep the story open.
 
    A stand-in (mock, self-check, offscreen render, fake server) for a
-   component the criterion names leaves it `blocked`, as do design
-   guarantees, library behaviour and code review, however convincing. An
-   automated test of the real components and the observable outcome counts
-   as observation, except for looks or feel. State what would settle it.
+   component the criterion names leaves it `blocked` even if it fails, as
+   do design guarantees, library behaviour and code review, however
+   convincing. An automated test of the real components and the observable
+   outcome counts as observation. State what would settle it. Only the user judges looks or feel.
    Split partly observed criteria. Attribute user observations explicitly
    ("observed by the user: …"). Never claim them as your own. Reopen a
    `pass` as `blocked` when a change can affect its observed behaviour.
 
-   Rewrite criteria nobody could observe ("the interface is intuitive").
+   Rewrite criteria nobody could observe.
    Keep observable criteria intact even when you lack the tools to test
    them. For each blocker, record the missing resource and next check in the
    log and plan. Finish verification with one request grouping blocked
@@ -121,8 +121,8 @@ change remote controls.
    instructions only if needed and the target is certain. Check any command
    for syntax and exact scope. Never suggest destructive steps when in doubt.
 
-Verify acceptance criteria. Test suite design, framework selection and
-writing automated tests are outside this skill.
+Test suite design, framework selection and writing automated tests are
+outside this skill.
 
 ### When the user is iterating
 
@@ -139,13 +139,12 @@ For visual work, offer a throwaway prototype before writing stories.
 ### When work changes hands
 
 Before pausing or delegating, record the next step in `plan.md`; put
-session state in the handoff. There, state the mode (including read-only), approvals,
-permissions and evidence by criterion ID and revision. For decisive external
-facts, give source and time or mark unconfirmed. List gaps, allowed actions,
-user reservations and who can approve the rest. Reuse known approvers.
-Include expiry only if specified.
-Give only safe cleanup references. Handoffs grant no authority. Recheck
-scope on return. Never reuse one-off permission.
+session state in a handoff naming clients that can read it. There, state
+the mode (including read-only), approvals, permissions and evidence by
+criterion ID and revision. For decisive external facts, give source and
+time or mark unconfirmed. List gaps, allowed actions, user reservations
+and who can approve the rest. Give only safe cleanup references. Handoffs
+grant no authority. Recheck scope on return. Never reuse one-off permission.
 
 From the first handoff, give criterion IDs, text and thresholds, limits,
 required reviews and constraints from `03-arquitectura.md`. Require
@@ -246,8 +245,9 @@ Present each phase's documents, explain what's next and await explicit
 approval. Combine phases only by agreement. Silence, emoji, unrelated
 questions and permission to implement, open a PR or deliver don't approve
 documents. Passing checks establish only what was observed. Honor reserved
-reviews. Map each reply to all decisions it addresses. Ask only about
-unresolved points.
+reviews. Map each reply to all decisions it addresses. Blanket approval
+excludes disputed or third-party proposals it doesn't name. Ask only about
+open points.
 
 **Implementation to verification (5 → 6).** Proceed directly when both
 implementation and local checks are authorized for approved work. Logging
@@ -268,8 +268,9 @@ stories and criteria before coding. Collect decisions awaiting the user
 in one place for one approval on return.
 
 Honor requests to skip a phase. In that turn, write its artifact as a stub
-recording the skip and assumptions. If the user skips everything and there are
-no Groundwork documents, write only `docs/00-contexto.md` for the phases.
+recording the skip and assumptions. Story stubs need approval before code.
+If the user skips everything and there are no Groundwork documents, write
+only `docs/00-contexto.md` for the phases.
 Include the request, omissions and all assumptions, including stack, storage and main
 entity shape where applicable. Still preserve supplied material and update
 the repository instructions with the first artifact.
@@ -345,9 +346,9 @@ With the first artifacts and during authorized instruction maintenance,
 use `AGENTS.md` as the common source. Follow **Repository instructions** in
 `references/templates.md`. Preserve local scope and client rules.
 Move existing content only with authorization, which a reorganization
-request may already grant. Name files used.
-Add Groundwork's index and three rules once and keep pointers current.
-Add each user-stated repository rule to House rules that turn.
+request may already grant. Add Groundwork's index and rules once and keep
+pointers current. Add each user-stated repository rule to House rules that
+turn. Stop at merge markers and ask the owner.
 
 ## Anti-patterns
 

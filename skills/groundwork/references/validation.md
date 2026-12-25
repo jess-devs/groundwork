@@ -107,7 +107,9 @@ per feature and the checker accepts repeats across features.
 - [ ] No content invented to fill a section. An empty section with a note is
       better than a plausible fabrication.
 - [ ] [checker] Header block present on every artifact without exception,
-      including `decisiones.md`, with an honest status.
+      including `decisiones.md`, with an honest status. A document the user
+      has not approved is never `aprobado`/`approved`, even with permission
+      to implement.
 - [ ] [checker] Every internal reference points to something that exists: a
       file, a section, an identifier. Broken pointers are the most common
       self-sufficiency failure.
@@ -172,7 +174,8 @@ per feature and the checker accepts repeats across features.
 - [ ] The order is justified, not alphabetical or arbitrary.
 - [ ] Dependencies between stories are stated.
 - [ ] At a pause or transfer, the plan keeps only the durable next step and
-      order; session state goes in the handoff. The handoff specifies authorized
+      order; session state goes in a handoff note that names which clients
+      can read it. The handoff specifies authorized
       actions, reserved approvals, who can grant them and the need for
       permission before external effects. Include an expiry only if specified.
       The assignment spells out rule 4 if external effects, recoverable
@@ -239,7 +242,7 @@ per feature and the checker accepts repeats across features.
 - [ ] `plan.md` matches the order and dependencies actually followed.
 - [ ] [checker] The decision index in `03-arquitectura.md` lists every decision
       recorded.
-- [ ] Root `AGENTS.md` holds the three rules and current index with working
+- [ ] Root `AGENTS.md` holds the Groundwork rules and current index with working
       links, or an unresolved migration is reported. Existing project
       `CLAUDE.md` imports it once without cycles.
 - [ ] Review the [migration](templates.md#repository-instructions) for
@@ -267,12 +270,16 @@ per feature and the checker accepts repeats across features.
       conditions separately. Leave the story open until all are met.
 - [ ] Each criterion checked individually and recorded as pass, fail or blocked,
       never a partial result. Evidence from a stand-in (mock, self-check,
-      offscreen render) for a component the criterion names is `blocked`. An
-      automated test that runs the real components and checks the observable
-      outcome counts, with its name, revision and output. Criteria about how
-      something looks or feels need the real display or the user. What the user
-      reports is recorded as theirs. A change reopens only criteria whose
-      observed behaviour it can affect.
+      offscreen render, fake server) for a component the criterion names is
+      `blocked`, even when it shows a failure; report that failure as a
+      defect and say what would confirm it. An automated test that runs the
+      real components and checks the observable outcome counts, with its
+      name, revision and output. Only the user judges how something looks or
+      feels; your reading of captured output is not that judgement. What the
+      user reports is recorded as theirs. A change reopens only criteria whose
+      observed behaviour it can affect. If the result depends on a reading the
+      criterion does not fix, or on inputs outside the approved data, say so
+      in the evidence and ask whether to rewrite the criterion.
 - [ ] Compare the integrated changes with the revision tested. Check for
       missing commits, changes to verified code and late reports of interference.
       For each affected criterion, append a `blocked` row naming what changed

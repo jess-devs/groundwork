@@ -91,8 +91,9 @@ Three rules govern the code once the documents exist:
 1. No code without an approved story. Read it and its criteria first.
    Check which rules apply and what you're allowed to do.
 2. Record decisions someone might reverse, who proposed them and who approved them.
-3. Verify by observation on the current revision. Keep missing observations
-   `blocked` and the story open until all criteria pass and reviews are complete.
+3. Verify by observation on the current revision; only the user judges looks
+   or feel. Keep missing observations `blocked` and the story open until all
+   criteria pass and reviews are complete.
 
 A change smaller than its documentation skips the process.
 
@@ -107,7 +108,7 @@ again. You still decide whether to approve documents or change scope.
 
 ### Sharing rules across tools
 
-Groundwork puts the index and three rules in the root `AGENTS.md` with the
+Groundwork puts the index and rules in the root `AGENTS.md` with the
 first documents or when you authorize instruction updates. An existing
 project `CLAUDE.md` imports the shared file once and keeps its own instructions.
 Moving existing rules requires permission. Personal, tool-specific and
