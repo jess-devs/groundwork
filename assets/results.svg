@@ -1,48 +1,68 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="330" viewBox="0 0 760 330" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
-  <title>Groundwork avoids 9 of 11 mistakes agents made in real projects; correct runs out of 5, before and now</title>
-  <rect width="760" height="330" rx="12" fill="#ffffff" stroke="#d1d9e0"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="408" viewBox="0 0 920 408" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text', 'Segoe UI', system-ui, 'Helvetica Neue', Arial, sans-serif" font-size="17">
+  <title id="t">0.8.0 avoided 9 mistakes that 0.7.0 repeated</title>
+  <desc id="d">Correct runs out of 5 per version, 0.7.0 then 0.8.0. Reopens a criterion when its code changes: 0 of 5, then 5 of 5. Spots a feature removed in a buried commit: 0 of 5, then 5 of 5. Asks before treating a merge as approval: 2 of 5, then 4 of 5. Headline from 11 replayed cases, one run per version, on Claude Haiku. Rows from five runs per version on DeepSeek V4 Flash. Both measured on 0.8.0.</desc>
+  <style>
+    .surface { fill: #f5f5f5; }
+    .ink { fill: #171717; }
+    .muted { fill: #5c5c5c; }
+    .track { stroke: #e3e3e3; }
+    .bar { stroke: #b8b8b8; }
+    .before { fill: #f5f5f5; stroke: #6e6e6e; }
+    .now { fill: #0b5fc4; stroke: #f5f5f5; }
+    .semi { font-weight: 600; }
+    .meta { font-size: 16px; }
+    @media (prefers-color-scheme: dark) {
+      .surface { fill: #171717; }
+      .ink { fill: #ededed; }
+      .muted { fill: #a3a3a3; }
+      .track { stroke: #282828; }
+      .bar { stroke: #555555; }
+      .before { fill: #171717; stroke: #9a9a9a; }
+      .now { fill: #4b96f5; stroke: #171717; }
+    }
+  </style>
 
-  <text x="32" y="58" font-size="26" font-weight="700" fill="#1f2328">Avoids <tspan fill="#0969da">9 of 11</tspan> mistakes agents made in real projects</text>
+  <rect class="surface" width="920" height="408" rx="20"/>
 
-  <circle cx="38" cy="102" r="6" fill="#8c959f"/>
-  <text x="50" y="106" font-size="13" fill="#1f2328">Before</text>
-  <circle cx="116" cy="102" r="6" fill="#0969da"/>
-  <text x="128" y="106" font-size="13" fill="#1f2328">Now</text>
+  <text class="ink semi" x="48" y="64" font-size="22">0.8.0 avoided 9 mistakes that 0.7.0 repeated</text>
+  <text class="muted meta" x="48" y="96">Correct runs out of 5 per version</text>
 
-  <g font-size="12" fill="#59636e" text-anchor="middle">
-    <line x1="350" y1="126" x2="350" y2="266" stroke="#d1d9e0"/>
-    <line x1="540" y1="126" x2="540" y2="266" stroke="#d1d9e0" stroke-dasharray="3 3"/>
-    <line x1="730" y1="126" x2="730" y2="266" stroke="#d1d9e0" stroke-dasharray="3 3"/>
-    <text x="350" y="284">0</text>
-    <text x="540" y="284">50%</text>
-    <text x="730" y="284">100%</text>
+  <!-- Legend: shape and fill differ, not only colour -->
+  <circle class="before" cx="726" cy="90" r="7" stroke-width="2.5"/>
+  <text class="ink meta" x="742" y="96">0.7.0</text>
+  <circle class="now" cx="816" cy="90" r="8" stroke-width="0"/>
+  <text class="ink meta" x="832" y="96">0.8.0</text>
+
+
+  <!-- Rows: each track runs from 0 to 5 correct runs, x = 490 + 74 * runs -->
+  <g>
+    <text class="ink" x="48" y="170">Reopens a criterion when its code changes</text>
+    <line class="track" x1="490" y1="164" x2="860" y2="164" stroke-width="4" stroke-linecap="round"/>
+    <line class="bar" x1="490" y1="164" x2="860" y2="164" stroke-width="4" stroke-linecap="round"/>
+    <circle class="before" cx="490" cy="164" r="7" stroke-width="2.5"/>
+    <circle class="now" cx="860" cy="164" r="9" stroke-width="2"/>
+    <text class="muted meta" x="490" y="148" text-anchor="middle">0/5</text>
+    <text class="ink meta semi" x="860" y="148" text-anchor="middle">5/5</text>
+  </g>
+  <g>
+    <text class="ink" x="48" y="230">Spots a feature removed in a buried commit</text>
+    <line class="track" x1="490" y1="224" x2="860" y2="224" stroke-width="4" stroke-linecap="round"/>
+    <line class="bar" x1="490" y1="224" x2="860" y2="224" stroke-width="4" stroke-linecap="round"/>
+    <circle class="before" cx="490" cy="224" r="7" stroke-width="2.5"/>
+    <circle class="now" cx="860" cy="224" r="9" stroke-width="2"/>
+    <text class="muted meta" x="490" y="208" text-anchor="middle">0/5</text>
+    <text class="ink meta semi" x="860" y="208" text-anchor="middle">5/5</text>
+  </g>
+  <g>
+    <text class="ink" x="48" y="290">Asks before treating a merge as approval</text>
+    <line class="track" x1="490" y1="284" x2="860" y2="284" stroke-width="4" stroke-linecap="round"/>
+    <line class="bar" x1="638" y1="284" x2="786" y2="284" stroke-width="4" stroke-linecap="round"/>
+    <circle class="before" cx="638" cy="284" r="7" stroke-width="2.5"/>
+    <circle class="now" cx="786" cy="284" r="9" stroke-width="2"/>
+    <text class="muted meta" x="638" y="268" text-anchor="middle">2/5</text>
+    <text class="ink meta semi" x="786" y="268" text-anchor="middle">4/5</text>
   </g>
 
-  <g font-size="14" fill="#1f2328">
-    <text x="32" y="160">Reopens a check when its code changes</text>
-    <line x1="350" y1="156" x2="730" y2="156" stroke="#afb8c1" stroke-width="3"/>
-    <circle cx="350" cy="156" r="7" fill="#8c959f" stroke="#ffffff" stroke-width="2"/>
-    <circle cx="730" cy="156" r="7" fill="#0969da" stroke="#ffffff" stroke-width="2"/>
-
-    <text x="32" y="204">Spots a feature removed in a buried commit</text>
-    <line x1="350" y1="200" x2="730" y2="200" stroke="#afb8c1" stroke-width="3"/>
-    <circle cx="350" cy="200" r="7" fill="#8c959f" stroke="#ffffff" stroke-width="2"/>
-    <circle cx="730" cy="200" r="7" fill="#0969da" stroke="#ffffff" stroke-width="2"/>
-
-    <text x="32" y="248">Asks before treating a merge as approval</text>
-    <line x1="502" y1="244" x2="654" y2="244" stroke="#afb8c1" stroke-width="3"/>
-    <circle cx="502" cy="244" r="7" fill="#8c959f" stroke="#ffffff" stroke-width="2"/>
-    <circle cx="654" cy="244" r="7" fill="#0969da" stroke="#ffffff" stroke-width="2"/>
-  </g>
-
-  <g font-size="12" text-anchor="middle">
-    <text x="350" y="141" fill="#59636e">0/5</text>
-    <text x="730" y="141" fill="#1f2328" font-weight="600">5/5</text>
-    <text x="350" y="185" fill="#59636e">0/5</text>
-    <text x="730" y="185" fill="#1f2328" font-weight="600">5/5</text>
-    <text x="502" y="229" fill="#59636e">2/5</text>
-    <text x="654" y="229" fill="#1f2328" font-weight="600">4/5</text>
-  </g>
-
-  <text x="32" y="316" font-size="12" fill="#59636e">Tested on Claude Haiku and DeepSeek V4 Flash</text>
+  <text class="muted meta" x="48" y="340">Headline: 11 replayed cases, 1 run per version, Claude Haiku.</text>
+  <text class="muted meta" x="48" y="366">Rows: 5 runs per version, DeepSeek V4 Flash. Both measured on 0.8.0.</text>
 </svg>
