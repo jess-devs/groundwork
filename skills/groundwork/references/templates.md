@@ -165,6 +165,11 @@ client brief, a regulation) counts as something the user stated. A requirement
 taken from it cites the file in `docs/referencias/` as its source and is not
 marked inferred.
 
+If a source cannot be versioned (an analysis of another product, private
+notes), keep it in a private location the user controls and cite the user's
+approval as the requirement's source, and do not mark it inferred. Never
+state that no source was used.
+
 ---
 
 ## features/&lt;slug&gt;/requisitos.md
@@ -530,8 +535,14 @@ changing code.
 
 House rules hold what the user said must always or never happen in this
 repository (commits, branches, authorship, tools). Add them in the turn they
-are given when authorized. Put one-time permissions only in the handoff,
-never in `plan.md` or here. Omit this section if empty.
+are given when authorized. If the repository has no pull request title
+convention, propose this one as a House rule and wait for approval: a short
+sentence saying what the change achieves, starting with a capital letter and
+an imperative verb, under 60 characters, without commit prefixes such as
+`docs:`, branch names or a final period, and `Release <version>` for a
+promotion that publishes a version. Keep an existing convention. Put
+one-time permissions only in the handoff, never in `plan.md` or here. Omit
+this section if empty.
 
 Keep the last table only if another skill or tool wrote artifacts of its own.
 Every row must point at a file that exists; an entry point with a broken pointer

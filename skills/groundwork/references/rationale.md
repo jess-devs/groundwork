@@ -124,6 +124,14 @@ it. "Four blocked, all four need read access to the staging database, and they
 close in one turn with it" is the same fact as four scattered rows and the only
 form of it anyone can act on.
 
+A stand-in proves only that the code agrees with the stand-in. An
+automated test that drives the real components and checks what the
+criterion says a person would see is an observation, and it can be repeated
+on every revision. Asking the user to watch a screen for minutes to confirm
+what such a test already shows costs their time and adds nothing. Reopening
+only what a change can affect keeps the log readable: reopening every `pass`
+on each edit buries the criteria that actually need a person.
+
 Rule 4 keeps creation and removal separate. A local database can serve a
 whole team. Someone may have started using a test account since you created
 it, and a different service may now occupy the same port. An opaque ID can
