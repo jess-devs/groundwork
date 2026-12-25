@@ -87,8 +87,9 @@ in each affected file and index each occurrence by ID and path. Keep the
 existing IDs. For an accidental collision, give the new decision an unused
 global ID and update its references and index entry. Preserve the history
 of superseded decisions. Run the checker again on the combined tree.
-After any merge, also search stories and requirements for duplicate IDs;
-the checker does not compare them across features.
+After any merge, run the checker for duplicate story and requirement IDs.
+If more than one feature starts at `HU-01`, story and requirement IDs are
+per feature and the checker accepts repeats across features.
 
 ## Before opening any phase
 
@@ -266,8 +267,12 @@ the checker does not compare them across features.
       conditions separately. Leave the story open until all are met.
 - [ ] Each criterion checked individually and recorded as pass, fail or blocked,
       never a partial result. Evidence from a stand-in (mock, self-check,
-      offscreen render) is `blocked`; what the user reports is recorded as
-      theirs.
+      offscreen render) for a component the criterion names is `blocked`. An
+      automated test that runs the real components and checks the observable
+      outcome counts, with its name, revision and output. Criteria about how
+      something looks or feels need the real display or the user. What the user
+      reports is recorded as theirs. A change reopens only criteria whose
+      observed behaviour it can affect.
 - [ ] Compare the integrated changes with the revision tested. Check for
       missing commits, changes to verified code and late reports of interference.
       For each affected criterion, append a `blocked` row naming what changed

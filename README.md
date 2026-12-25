@@ -37,11 +37,21 @@ npx skills add jess-devs/groundwork -g
 ```
 
 This uses the [`skills` CLI](https://github.com/vercel-labs/skills) and installs
-the skill for every project, so `npx skills update` keeps it current.
+the skill for every project.
 
 - Leave out `-g` to install it in the current project only.
 - Add `--agent claude-code` to install for one agent only.
-- `npx skills update` updates it, and `npx skills remove groundwork` removes it.
+- `npx skills remove groundwork -g` removes it.
+
+## Update
+
+```sh
+npx skills update groundwork -g
+```
+
+Start a new agent session afterwards so it loads the new version. Groundwork
+does not check for updates on its own. Each [release](https://github.com/jess-devs/groundwork/releases)
+lists what changed.
 
 Without the CLI, copy the directory:
 

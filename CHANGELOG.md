@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.13.0 - 2026-12-25
+
+- Count an automated test that runs the real components and checks the
+  observable outcome as observation. A stand-in for a component the
+  criterion names still leaves it blocked. A change reopens only criteria
+  whose observed behaviour it can affect.
+- Propose a pull request title convention as a House rule when the
+  repository has none, and keep an existing one.
+- Keep sources that cannot be versioned in a private location the user
+  controls, citing the user's approval instead.
+- Clarify when the checker reports duplicate story IDs across features.
+- Document how to update the skill. Adopt the pull request title convention
+  in this repository.
+
 ## 0.12.0 - 2026-12-25
 
 - Keep shared rules and the documentation index in root `AGENTS.md`. Import

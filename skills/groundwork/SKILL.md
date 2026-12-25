@@ -3,7 +3,7 @@ name: groundwork
 description: "Turns an idea or a feature request into approved, versioned documentation before any code is written, then keeps the implementation tied to that documentation. Use this whenever someone wants to start a new project, add a feature to an existing codebase, plan before coding, write requirements or user stories, pick a methodology, or record an architecture decision. Use it especially when the request is vague enough that writing code immediately would mean guessing, and when someone asks to skip the documentation or wants the code written straight away. Use it whenever a repository has a docs/ folder in the Groundwork format below, even partial, including implementation, bug fixes, configuration, orchestration, review, verifying or closing acceptance criteria, delegation to another skill and taking work back."
 license: Apache-2.0
 metadata:
-  version: 0.12.0
+  version: 0.13.0
 ---
 
 # Groundwork
@@ -65,13 +65,14 @@ change remote controls.
    - `fail` when observed failing.
    - `blocked` when unobserved. Name the missing resource and keep the story open.
 
-   A mock, self-check, offscreen render or client standing in for a server
-   leaves the criterion `blocked`. So do design guarantees, library behaviour
-   and code review, even for convincing security arguments. State what would
-   settle it. Split partly observed criteria. Attribute user observations
-   explicitly ("observed by the user: …"). Never claim them as your own.
-   Reopen a `pass` as `blocked` whenever the code it covers changes, until
-   observed again.
+   A stand-in (mock, self-check, offscreen render, fake server) for a
+   component the criterion names leaves it `blocked`, as do design
+   guarantees, library behaviour and code review, however convincing. An
+   automated test of the real components and the observable outcome counts
+   as observation, except for looks or feel. State what would settle it.
+   Split partly observed criteria. Attribute user observations explicitly
+   ("observed by the user: …"). Never claim them as your own. Reopen a
+   `pass` as `blocked` when a change can affect its observed behaviour.
 
    Rewrite criteria nobody could observe ("the interface is intuitive").
    Keep observable criteria intact even when you lack the tools to test
